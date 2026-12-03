@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apni Dhani Bakers — Order Book & POS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0e0a08',
+            cocoa: '#1c120e',
+            roast: '#2a1b15',
+            burgundy: '#5c1624',
+            burgundyLight: '#7b1f32',
+            cream: '#f7efe3',
+            creamMuted: '#d8c7b2',
+            gold: '#d4af37',
+            goldBright: '#f0cf65',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0e0a08;
+      color: #f7efe3;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: rgba(212, 175, 55, 0.25);
+      overflow-x: hidden;
+    }
+
+    .gold-border {
+      border: 1px solid rgba(212, 175, 55, 0.28);
+    }
+
+    .gold-border-strong {
+      border: 1px solid rgba(212, 175, 55, 0.55);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f5da7c 0%, #d4af37 52%, #b88b1e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #e7c454 0%, #c99e28 100%);
+      color: #140c08;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.22);
+    }
+
+    .gold-btn:active {
+      transform: scale(0.98);
+    }
+
+    .burgundy-panel {
+      background: linear-gradient(145deg, rgba(92, 22, 36, 0.72) 0%, rgba(28, 18, 14, 0.96) 100%);
+    }
+
+    .cocoa-card {
+      background: linear-gradient(180deg, rgba(42, 27, 21, 0.9) 0%, rgba(24, 15, 12, 0.96) 100%);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #140c09;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-cream pb-28 sm:pb-12">
+  <!-- Toast / Message Banner -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md hidden transition-all duration-200">
+    <div id="toastBox" class="rounded-2xl px-4 py-3 shadow-2xl gold-border-strong bg-cocoa text-cream flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-sm font-medium">
+        <span id="toastIcon" class="text-gold text-base">✦</span>
+        <span id="toastText">Saved</span>
+      </div>
+      <button type="button" onclick="hideToast()" class="text-creamMuted hover:text-goldBright p-1 text-xs font-semibold">✕</button>
+    </div>
+  </div>
+
+  <!-- Top Brand Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-gold/25">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl burgundy-panel gold-border-strong flex items-center justify-center shrink-0 shadow-lg">
+          <svg class="w-7 h-7 text-goldBright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 0a3 3 0 013 3H9a3 3 0 013-3zm-7 9h14a2 2 0 012 2v4H3v-4a2 2 0 012-2zm-1 6h16" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center flex-wrap gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight gold-gradient-text">
+              Apni Dhani Bakers
+            </h1>
+            <span class="text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-burgundy/80 text-goldBright gold-border font-semibold">
+              Order Book &amp; POS
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-creamMuted font-medium">
+            Swad Jo Apna Lage <span class="text-gold mx-1">•</span> Fresh • Tasty • Hygienic
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Action Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+        <button
+          type="button"
+          onclick="toggleHomeScreenGuide()"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-roast hover:bg-burgundy/70 text-goldBright gold-border whitespace-nowrap transition"
+        >
+          📱 Home Screen Guide
+        </button>
+        <button
+          type="button"
+          onclick="openModal('backupModal')"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-roast hover:bg-burgundy/70 text-cream gold-border whitespace-nowrap transition"
+        >
+          💾 Backup / Restore
+        </button>
+        <button
+          type="button"
+          onclick="openModal('historyModal')"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-roast hover:bg-burgundy/70 text-cream gold-border whitespace-nowrap transition"
+        >
+          🕒 History (<span id="historyCountBadge">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-4 space-y-5">
+    <!-- iPhone Safari Home Screen Guide Banner -->
+    <section id="homeScreenBanner" class="burgundy-panel gold-border-strong rounded-3xl p-4 sm:p-5 shadow-xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-goldBright">
+            <span>iPhone / Safari Quick App Tip</span>
+            <span class="px-2 py-0.5 rounded-full bg-obsidian/70 text-[10px] text-creamMuted">Persistent Local + Backup</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-cream">
+            Add Apni Dhani POS to your iPhone Home Screen
+          </h2>
+          <p class="text-xs sm:text-sm text-creamMuted leading-relaxed">
+            Host this page on a live URL, open the link in <strong class="text-cream">iPhone Safari</strong>, tap <strong class="text-goldBright">Share (↑)</strong>, and choose <strong class="text-goldBright">"Add to Home Screen"</strong>. Use <strong class="text-cream">Backup / Restore</strong> regularly so your catalog and orders stay safe.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="toggleHomeScreenGuide(false)"
+          aria-label="Dismiss guide"
+          class="p-2 rounded-xl bg-obsidian/60 hover:bg-obsidian text-creamMuted hover:text-goldBright text-xs font-bold shrink-0"
+        >
+          ✕
+        </button>
+      </div>
+    </section>
+
+    <!-- Supplier Selection & Quick Directory Bar -->
+    <section class="cocoa-card gold-border rounded-3xl p-4 sm:p-5 shadow-lg space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-gold font-semibold">Active Supplier / Party</p>
+          <h2 class="text-lg font-bold text-cream">Select Who You Are Ordering From</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="openSupplierModal(null)"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold gold-btn transition"
+          >
+            + Add Supplier
+          </button>
+          <button
+            type="button"
+            onclick="openSupplierModal(state.selectedSupplierId)"
+            class="px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-roast hover:bg-burgundy/70 text-cream gold-border transition"
+          >
+            ✎ Edit Selected
+          </button>
+          <button
+            type="button"
+            onclick="openModal('directoryModal')"
+            class="px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-roast hover:bg-burgundy/70 text-goldBright gold-border transition"
+          >
+            📇 Full Directory
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div class="lg:col-span-8">
+          <div id="supplierChips" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto pr-1"></div>
+        </div>
+        <div id="activeSupplierCard" class="lg:col-span-4 rounded-2xl bg-obsidian/80 gold-border p-4 flex flex-col justify-between gap-3"></div>
+      </div>
+    </section>
+
+    <!-- Main POS Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left Column: Category Tabs, Search & Order Grid -->
+      <section class="lg:col-span-8 cocoa-card gold-border rounded-3xl p-4 sm:p-5 shadow-lg space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gold/15 pb-4">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-gold font-semibold">Company &amp; Item Order Grid</p>
+            <h2 class="text-lg sm:text-xl font-bold text-cream">Build Today's Order</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="openCompanyModal(null)"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-roast hover:bg-burgundy/70 text-goldBright gold-border transition"
+            >
+              + Company
+            </button>
+            <button
+              type="button"
+              onclick="openCompanyModal(state.activeCategoryId)"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-roast hover:bg-burgundy/70 text-cream gold-border transition"
+            >
+              ✎ Edit Company
+            </button>
+            <button
+              type="button"
+              onclick="openItemModal(null)"
+              class="px-3 py-2 rounded-xl text-xs font-semibold gold-btn transition"
+            >
+              + Add Item
+            </button>
+          </div>
+        </div>
+
+        <!-- Category / Company Tabs with Edit & Delete -->
+        <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <!-- Search & Quick Stats Strip -->
+        <div class="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+          <div class="relative flex-1">
+            <input
+              id="itemSearchInput"
+              type="text"
+              oninput="renderOrderGrid()"
+              placeholder="Search flavor, item, or company..."
+              class="w-full rounded-2xl bg-obsidian/90 text-cream placeholder-creamMuted/60 px-4 py-3 text-sm gold-border focus:outline-none focus:border-goldBright"
+            />
+          </div>
+          <div class="flex items-center gap-2 text-xs font-semibold">
+            <span class="px-3 py-2 rounded-xl bg-obsidian/80 gold-border text-goldBright">
+              Total Pound: <strong id="gridTotalPounds">0</strong> pound
+            </span>
+            <span class="px-3 py-2 rounded-xl bg-obsidian/80 gold-border text-cream">
+              Total Pcs/Units: <strong id="gridTotalUnits">0</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Dynamic Order Grid Container -->
+        <div id="orderGridContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- Right Column: Live Order Summary & WhatsApp Generator -->
+      <aside id="orderSummarySection" class="lg:col-span-4 burgundy-panel gold-border-strong rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4 lg:sticky lg:top-24">
+        <div class="flex items-center justify-between border-b border-gold/25 pb-3">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-goldBright font-bold">Live Order Summary</p>
+            <h2 id="summarySupplierTitle" class="text-lg font-extrabold text-cream">Pankaj</h2>
+            <p id="summarySupplierMeta" class="text-xs text-creamMuted">+91 8005968069 • Apni Dhani Cakes &amp; Bakery</p>
+          </div>
+          <button
+            type="button"
+            onclick="clearCurrentOrder()"
+            class="px-3 py-2 rounded-xl text-xs font-bold bg-obsidian/80 hover:bg-obsidian text-creamMuted hover:text-goldBright gold-border transition"
+          >
+            Clear Order
+          </button>
+        </div>
+
+        <div id="liveSummaryItems" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+
+        <div class="rounded-2xl bg-obsidian/80 gold-border p-3.5 grid grid-cols-3 gap-2 text-center">
+          <div>
+            <p class="text-[11px] text-creamMuted uppercase">Lines</p>
+            <p id="summaryLineCount" class="text-base font-extrabold text-cream">0</p>
+          </div>
+          <div class="border-x border-gold/20">
+            <p class="text-[11px] text-creamMuted uppercase">Cake Pound</p>
+            <p id="summaryTotalPounds" class="text-base font-extrabold text-goldBright">0</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-creamMuted uppercase">Total Qty</p>
+            <p id="summaryTotalQty" class="text-base font-extrabold text-cream">0</p>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="whatsappPreviewText" class="text-xs font-bold uppercase tracking-wider text-goldBright">
+              WhatsApp Order Message
+            </label>
+            <span class="text-[11px] text-creamMuted">Editable before send</span>
+          </div>
+          <textarea
+            id="whatsappPreviewText"
+            rows="7"
+            oninput="state.customMessageOverride = this.value"
+            class="w-full rounded-2xl bg-obsidian/95 text-cream text-xs sm:text-sm p-3.5 gold-border focus:outline-none focus:border-goldBright leading-relaxed"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="sendOrderViaWhatsApp()"
+            class="w-full py-3.5 px-4 rounded-2xl text-sm font-extrabold gold-btn flex items-center justify-center gap-2 transition"
+          >
+            <span>📲 Send via WhatsApp</span>
+          </button>
+          <button
+            type="button"
+            onclick="copyWhatsAppOrder()"
+            class="w-full py-3 px-4 rounded-2xl text-sm font-bold bg-obsidian/90 hover:bg-obsidian text-goldBright gold-border-strong flex items-center justify-center gap-2 transition"
+          >
+            <span>📋 Copy WhatsApp Order</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <div class="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-cocoa/95 backdrop-blur-md border-t border-gold/35 px-4 py-3 flex items-center justify-between gap-3">
+    <div>
+      <p class="text-[11px] text-creamMuted">Active Order (<span id="mobileOrderCount">0</span> items)</p>
+      <p class="text-sm font-extrabold text-goldBright">
+        <span id="mobileTotalPounds">0</span> pound • <span id="mobileTotalQty">0</span> total
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        onclick="scrollToSummary()"
+        class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-roast text-cream gold-border"
+      >
+        Summary
+      </button>
+      <button
+        type="button"
+        onclick="sendOrderViaWhatsApp()"
+        class="px-4 py-2.5 rounded-xl text-xs font-extrabold gold-btn"
+      >
+        WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Add / Edit Supplier -->
+  <div id="supplierModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl cocoa-card gold-border-strong p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="supplierModalTitle" class="text-lg font-extrabold text-goldBright">Add Supplier</h3>
+        <button type="button" onclick="closeModal('supplierModal')" class="p-2 rounded-xl bg-obsidian text-creamMuted hover:text-goldBright text-xs font-bold">✕</button>
+      </div>
+      <form onsubmit="saveSupplierForm(event)" class="space-y-3.5">
+        <input type="hidden" id="supplierEditId" />
+        <div>
+          <label class="block text-xs font-semibold text-creamMuted mb-1">Supplier / Party Name *</label>
+          <input id="supplierNameInput" type="text" required placeholder="e.g., Pankaj" class="w-full rounded-2xl bg-obsidian px-3.5 py-2.5 text-sm text-cream gold-border focus:outline-none focus:border-goldBright" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-creamMuted mb-1">Phone / WhatsApp Number</label>
+          <input id="supplierPhoneInput" type="tel" placeholder="e.g., +91 8005968069" class="w-full rounded-2xl bg-obsidian px-3.5 py-2.5 text-sm text-cream gold-border focus:outline-none focus:border-goldBright" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-creamMuted mb-1">Company / Category Specialty</label>
+          <input id="supplierCompanyInput" type="text" placeholder="e.g., Apni Dhani Cakes & Bakery" class="w-full rounded-2xl bg-obsidian px-3.5 py-2.5 text-sm text-cream gold-border focus:outline-none focus:border-goldBright" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-creamMuted mb-1">Notes / Supplied Items</label>
+          <input id="supplierNotesInput" type="text" placeholder="e.g., 1-4 Pound Cakes, Patties, Dudh, Dahi" class="w-full rounded-2xl bg-obsidian px-3.5 py-2.5 text-sm text-cream gold-border focus:outline-none focus:border-goldBright" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button
+            type="button"
+            id="deleteSupplierBtn"
+            onclick="deleteCurrentEditingSupplier()"
+            class="hidden px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-burgundy/80 hover:bg-burgundy text-red-200 border border-red-400/40"
+          >
+            🗑 Delete
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('supplierModal')" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-obsidian text-creamMuted gold-border">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-2xl text-xs font-extrabold gold-btn">Save Supplier</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Full Supplier Directory -->
+  <div id="directoryModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-2xl rounded-3xl cocoa-card gold-border-strong p-5 space-y-4 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-gold/20 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-goldBright">Supplier Directory</h3>
+          <p class="text-xs text-creamMuted">Select, edit, or delete any supplier</p>
+        </div>
+        <button type="button" onclick="closeModal('directoryModal')" class="p-2 rounded-xl bg-obsidian text-creamMuted hover:text-goldBright text-xs font-bold">✕</button>
+      </div>
+      <div id="directoryList" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Add / Edit Company (Category) -->
+  <div id="companyModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl cocoa-card gold-border-strong p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="companyModalTitle" class="text-lg font-extrabold text-goldBright">Add Company / Category</h3>
+        <button type="button" onclick="closeModal('companyModal')" class="p-2 rounded-xl bg-obsidian text-creamMuted hover:text-goldBright text-xs font-bold">✕</button>
+      </div>
+      <form onsubmit="saveCompanyForm(event)" class="space-y-3.5">
+        <input type="hidden" id="companyEditId" />
+        <div>
+          <label class="block text-xs font-semibold text-creamMuted mb-1">Company / Category Name *</label>
+          <input id="companyNameInput" type="text" required placeholder="e.g., Kwality Wall's or Packaging" class="w-full rounded-2xl bg-obsidian px-3.5 py-2.5 text-sm text-cream gold-border focus:outline-none focus:border-goldBright" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-creamMuted mb-1">Order Mode</label>
+          <select id="companyTypeInput" class="w-full rounded-2xl bg-obsidian px-3.5 py-2.5 text-sm text-cream gold-border focus:outline-none focus:border-goldBright">
+            <option value="standard">Standard Unit / Size / Pack Quantity</option>
+            <option value="cake">Cake Multi-Pound Grid (1–4 Pound)</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button
+            type="button"
+            id="deleteCompanyBtn"
+            onclick="deleteCurrentEditingCompany()"
+            class="hidden px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-burgundy/80 hover:bg-burgundy text-red-200 border border-red-400/40"
+          >
+            🗑 Delete
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('companyModal')" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-obsidian text-creamMuted gold-border">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-2xl text-xs font-extrabold gold-btn">Save Company</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Add / Edit Item (Name & Size/Unit) -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md rounded-3xl cocoa-card gold-border-strong p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="itemModalTitle" class="text-lg font-extrabold text-goldBright">Add New Item</h3>
+        <button type="button" onclick="closeModal('itemModal')" class="p-2 rounded-xl bg-obsidian text-creamMuted hover:text-goldBright text-xs font-bold">✕</button>
+      </div>
+      <form onsubmit="saveItemForm(event)" class="space-y-3.5">
+        <input type="hidden" id="itemEditId" />
+        <div>
+          <label class="block text-xs font-semibold text-creamMuted mb-1">Company / Category *</label>
+          <select id="itemCategorySelect" class="w-full rounded-2xl bg-obsidian px-3.5 py-2.5 text-sm text-cream gold-border focus:outline-none focus:border-goldBright"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-creamMuted mb-1">Item / Product Name *</label>
+          <input id="itemNameInput" type="text" required placeholder="e.g., Truffle Cake or Paneer Patties" class="w-full rounded-2xl bg-obsidian px-3.5 py-2.5 text-sm text-cream gold-border focus:outline-none focus:border-goldBright" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-creamMuted mb-1">Size / Pound / Unit Label *</label>
+          <input id="itemUnitInput" type="text" required value="Pcs" placeholder="e.g., Pound, 1 Pound, 500g, Box, Crate, Pcs" class="w-full rounded-2xl bg-obsidian px-3.5 py-2.5 text-sm text-cream gold-border focus:outline-none focus:border-goldBright" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button
+            type="button"
+            id="deleteItemBtn"
+            onclick="deleteCurrentEditingItem()"
+            class="hidden px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-burgundy/80 hover:bg-burgundy text-red-200 border border-red-400/40"
+          >
+            🗑 Delete Item
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('itemModal')" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-obsidian text-creamMuted gold-border">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-2xl text-xs font-extrabold gold-btn">Save Item</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Backup & Restore -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-lg rounded-3xl cocoa-card gold-border-strong p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gold/20 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-goldBright">Backup &amp; Restore Data</h3>
+          <p class="text-xs text-creamMuted">Protect suppliers, items, and history on iPhone Safari</p>
+        </div>
+        <button type="button" onclick="closeModal('backupModal')" class="p-2 rounded-xl bg-obsidian text-creamMuted hover:text-goldBright text-xs font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold gold-btn">
+            ⬇ Download JSON Backup
+          </button>
+          <button type="button" onclick="copyBackupJSON()" class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-obsidian hover:bg-burgundy/60 text-goldBright gold-border">
+            📋 Copy JSON to Clipboard
+          </button>
+        </div>
+        <label class="block text-xs font-semibold text-creamMuted pt-1">JSON Backup Snapshot (Edit/Paste to Restore)</label>
+        <textarea
+          id="backupJsonArea"
+          rows="6"
+          class="w-full rounded-2xl bg-obsidian text-cream text-xs p-3 gold-border focus:outline-none focus:border-goldBright font-mono"
+        ></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="importBackupJSON()" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-burgundyLight hover:bg-burgundy text-cream gold-border-strong">
+            ♻ Restore From JSON Above
+          </button>
+          <button type="button" onclick="resetToDefaultCatalog()" class="px-3.5 py-2.5 rounded-2xl text-xs font-semibold bg-obsidian text-creamMuted hover:text-goldBright gold-border">
+            Reset Default Catalog
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: Order History -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-xl rounded-3xl cocoa-card gold-border-strong p-5 space-y-4 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-gold/20 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-goldBright">Recent Sent Orders</h3>
+          <p class="text-xs text-creamMuted">Saved locally for quick reference or re-copying</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearHistoryList()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-obsidian text-creamMuted hover:text-goldBright gold-border">
+            Clear Log
+          </button>
+          <button type="button" onclick="closeModal('historyModal')" class="p-2 rounded-xl bg-obsidian text-creamMuted hover:text-goldBright text-xs font-bold">✕</button>
+        </div>
+      </div>
+      <div id="historyListContainer" class="space-y-3 overflow-y-auto pr-1 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'apni_dhani_bakers_pos_v1';
+
+    const DEFAULT_SUPPLIERS = [
+      { id: 'sup-pankaj', name: 'Pankaj', phone: '+91 8005968069', company: 'Apni Dhani Cakes & Bakery', notes: '1–4 Pound Cakes, Patties, Dudh, Dahi' },
+      { id: 'sup-amul', name: 'Amul Milk Distributor', phone: '+91 96942 82019', company: 'Amul Dairy', notes: 'Milk, Curd, Butter, Dairy Packs' },
+      { id: 'sup-deep-ice', name: 'Deep Ice Cream Omni Icc distributor', phone: '+91 77929 78206', company: 'Deep Ice Cream / Omni ICC', notes: 'Ice Cream Cups, Cones, Family Packs' },
+      { id: 'sup-akhilesh-soda', name: 'Akhilesh Lehar Soda', phone: '+91 70149 20587', company: 'Lehar Soda & Beverages', notes: 'Soda, Cold Drinks, Mixers' },
+      { id: 'sup-24carrt', name: '24carrt Sauce', phone: '+91 94609 14350', company: '24carrt Sauces', notes: 'Pizza/Burger Sauces, Dips, Condiments' },
+      { id: 'sup-mangal', name: 'Mangal ji', phone: '', company: 'Tobacco & Pan Masala Supply', notes: 'Lal Amber, Safed Amber, Dil Bag, Gold Flake' },
+      { id: 'sup-kanha', name: 'Kanha', phone: '', company: 'Bakery & Bread Mix', notes: 'Bread Mix & Bakery Raw Materials' },
+      { id: 'sup-redbull-krishna', name: 'Shri Krishna Enterprises (Mohit Garg)', phone: '+91 93122 31958', company: 'Red Bull Energy Drink', notes: 'Red Bull Cans & Cases' },
+      { id: 'sup-redbull-keshay', name: 'Keshay Traders (Garima)', phone: '+91 97394 07613', company: 'Red Bull Energy Drink', notes: 'Red Bull Distribution (Alt: +91 81310 26912)' },
+      { id: 'sup-predator-abhishek', name: 'Abhishek Enterprises (Abhishek Jain)', phone: '+91 95124 91102', company: 'Predator Energy Drink', notes: 'Predator Energy Cans (Alt: +91 78787 88801)' },
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat-cakes', name: 'Apni Dhani Cakes (1-4 Pound)', type: 'cake' },
+      { id: 'cat-bakery', name: 'Bakery & Snacks', type: 'standard' },
+      { id: 'cat-dairy-ice', name: 'Dairy & Ice Cream', type: 'standard' },
+      { id: 'cat-drinks', name: 'Cold Drinks & Energy Drinks', type: 'standard' },
+      { id: 'cat-sauces', name: 'Sauces & Supplies', type: 'standard' },
+    ];
+
+    const DEFAULT_ITEMS = [
+      { id: 'cake-pineapple', categoryId: 'cat-cakes', name: 'Pineapple', unit: 'Pound' },
+      { id: 'cake-chocolate', categoryId: 'cat-cakes', name: 'Chocolate', unit: 'Pound' },
+      { id: 'cake-light-choc', categoryId: 'cat-cakes', name: 'Light chocolate', unit: 'Pound' },
+      { id: 'cake-choco-chips', categoryId: 'cat-cakes', name: 'Choco chips', unit: 'Pound' },
+      { id: 'cake-choco-vanilla', categoryId: 'cat-cakes', name: 'Choco vanilla', unit: 'Pound' },
+      { id: 'cake-casata', categoryId: 'cat-cakes', name: 'Casata', unit: 'Pound' },
+      { id: 'cake-butterscotch', categoryId: 'cat-cakes', name: 'Butterscotch', unit: 'Pound' },
+      { id: 'cake-strawberry', categoryId: 'cat-cakes', name: 'Strawberry', unit: 'Pound' },
+      { id: 'cake-red-velvet', categoryId: 'cat-cakes', name: 'Red velvet', unit: 'Pound' },
+      { id: 'cake-vanilla', categoryId: 'cat-cakes', name: 'Vanilla', unit: 'Pound' },
+
+      { id: 'item-patties', categoryId: 'cat-bakery', name: 'Patties (Aloo / Veg)', unit: 'Pcs' },
+      { id: 'item-bread-mix', categoryId: 'cat-bakery', name: 'Bread Mix', unit: 'Bag' },
+      { id: 'item-lal-amber', categoryId: 'cat-bakery', name: 'Lal Amber', unit: 'Pack' },
+      { id: 'item-safed-amber', categoryId: 'cat-bakery', name: 'Safed Amber', unit: 'Pack' },
+      { id: 'item-dil-bag', categoryId: 'cat-bakery', name: 'Dil Bag', unit: 'Pack' },
+      { id: 'item-gold-flake', categoryId: 'cat-bakery', name: 'Gold Flake', unit: 'Pack' },
+
+      { id: 'item-dudh', categoryId: 'cat-dairy-ice', name: 'Dudh / Milk', unit: 'Kg / Crate' },
+      { id: 'item-dahi', categoryId: 'cat-dairy-ice', name: 'Dahi / Curd', unit: 'Set / Bucket' },
+      { id: 'item-amul-milk', categoryId: 'cat-dairy-ice', name: 'Amul Milk Pouch', unit: 'Crate' },
+      { id: 'item-ice-cream-cup', categoryId: 'cat-dairy-ice', name: 'Ice Cream Cups & Cones', unit: 'Box' },
+      { id: 'item-ice-cream-tub', categoryId: 'cat-dairy-ice', name: 'Ice Cream Party / Tub', unit: 'Tub' },
+
+      { id: 'item-lehar-soda', categoryId: 'cat-drinks', name: 'Lehar Soda', unit: 'Crate' },
+      { id: 'item-cold-drink', categoryId: 'cat-drinks', name: 'Cold Drinks / Beverages', unit: 'Crate' },
+      { id: 'item-red-bull', categoryId: 'cat-drinks', name: 'Red Bull Energy Drink', unit: 'Case / Can' },
+      { id: 'item-predator', categoryId: 'cat-drinks', name: 'Predator Energy Drink', unit: 'Case / Can' },
+
+      { id: 'item-24carrt-sauce', categoryId: 'cat-sauces', name: '24carrt Sauce', unit: 'Bottle / Pouch' },
+      { id: 'item-dip-sauce', categoryId: 'cat-sauces', name: 'Special Pizza / Burger Dip', unit: 'Pack' },
+    ];
+
+    let state = {
+      suppliers: JSON.parse(JSON.stringify(DEFAULT_SUPPLIERS)),
+      categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+      items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
+      selectedSupplierId: DEFAULT_SUPPLIERS[0].id,
+      activeCategoryId: DEFAULT_CATEGORIES[0].id,
+      quantities: {},
+      history: [],
+      customMessageOverride: null,
+      showHomeGuide: true,
+    };
+
+    let toastTimeout = null;
+
+    function showToast(message, isError = false) {
+      try {
+        const banner = document.getElementById('toastBanner');
+        const box = document.getElementById('toastBox');
+        const icon = document.getElementById('toastIcon');
+        const text = document.getElementById('toastText');
+        if (!banner || !text) return;
+
+        text.textContent = message;
+        icon.textContent = isError ? '⚠' : '✦';
+        box.className = isError
+          ? 'rounded-2xl px-4 py-3 shadow-2xl border border-red-400/60 bg-burgundy text-cream flex items-center justify-between gap-3'
+          : 'rounded-2xl px-4 py-3 shadow-2xl gold-border-strong bg-cocoa text-cream flex items-center justify-between gap-3';
+
+        banner.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 3200);
+      } catch (err) {
+        console.error('Toast error:', err);
+      }
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          suppliers: state.suppliers,
+          categories: state.categories,
+          items: state.items,
+          selectedSupplierId: state.selectedSupplierId,
+          activeCategoryId: state.activeCategoryId,
+          quantities: state.quantities,
+          history: state.history,
+          showHomeGuide: state.showHomeGuide,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.error('Failed to save to localStorage:', err);
+        showToast('Storage warning: Export a JSON backup.', true);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.suppliers) && parsed.suppliers.length > 0) state.suppliers = parsed.suppliers;
+        if (Array.isArray(parsed.categories) && parsed.categories.length > 0) state.categories = parsed.categories;
+        if (Array.isArray(parsed.items)) state.items = parsed.items;
+        if (parsed.selectedSupplierId && state.suppliers.some((s) => s.id === parsed.selectedSupplierId)) {
+          state.selectedSupplierId = parsed.selectedSupplierId;
+        } else if (state.suppliers.length > 0) {
+          state.selectedSupplierId = state.suppliers[0].id;
+        }
+        if (parsed.activeCategoryId && state.categories.some((c) => c.id === parsed.activeCategoryId)) {
+          state.activeCategoryId = parsed.activeCategoryId;
+        } else if (state.categories.length > 0) {
+          state.activeCategoryId = state.categories[0].id;
+        }
+        if (parsed.quantities && typeof parsed.quantities === 'object') state.quantities = parsed.quantities;
+        if (Array.isArray(parsed.history)) state.history = parsed.history;
+        if (typeof parsed.showHomeGuide === 'boolean') state.showHomeGuide = parsed.showHomeGuide;
+      } catch (err) {
+        console.error('Error loading saved state:', err);
+      }
+    }
+
+    function toggleHomeScreenGuide(forceState) {
+      state.showHomeGuide = typeof forceState === 'boolean' ? forceState : !state.showHomeGuide;
+      const banner = document.getElementById('homeScreenBanner');
+      if (banner) banner.classList.toggle('hidden', !state.showHomeGuide);
+      saveState();
+    }
+
+    function getSelectedSupplier() {
+      return (
+        state.suppliers.find((s) => s.id === state.selectedSupplierId) ||
+        state.suppliers[0] || { id: '', name: 'No Supplier', phone: '', company: '', notes: '' }
+      );
+    }
+
+    function getActiveCategory() {
+      return (
+        state.categories.find((c) => c.id === state.activeCategoryId) ||
+        state.categories[0] || { id: '', name: 'General', type: 'standard' }
+      );
+    }
+
+    function selectSupplier(supplierId) {
+      state.selectedSupplierId = supplierId;
+      state.customMessageOverride = null;
+      saveState();
+      renderSuppliers();
+      renderSummaryAndWhatsApp();
+    }
+
+    function selectCategory(categoryId) {
+      state.activeCategoryId = categoryId;
+      saveState();
+      renderCategoryTabs();
+      renderOrderGrid();
+    }
+
+    function ensureCakeQty(itemId) {
+      if (!state.quantities[itemId] || typeof state.quantities[itemId] !== 'object') {
+        state.quantities[itemId] = { p1: 0, p2: 0, p3: 0, p4: 0 };
+      }
+      return state.quantities[itemId];
+    }
+
+    function adjustCakePound(itemId, poundKey, delta) {
+      const entry = ensureCakeQty(itemId);
+      const current = Number(entry[poundKey] || 0);
+      entry[poundKey] = Math.max(0, current + delta);
+      state.customMessageOverride = null;
+      saveState();
+      renderOrderGrid();
+      renderSummaryAndWhatsApp();
+    }
+
+    function setCakePoundDirect(itemId, poundKey, rawValue) {
+      const entry = ensureCakeQty(itemId);
+      const parsed = parseInt(rawValue, 10);
+      entry[poundKey] = Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      state.customMessageOverride = null;
+      saveState();
+      renderOrderGrid();
+      renderSummaryAndWhatsApp();
+    }
+
+    function adjustStandardQty(itemId, delta) {
+      const current = Number(state.quantities[itemId]?.qty || 0);
+      state.quantities[itemId] = { qty: Math.max(0, current + delta) };
+      state.customMessageOverride = null;
+      saveState();
+      renderOrderGrid();
+      renderSummaryAndWhatsApp();
+    }
+
+    function setStandardQtyDirect(itemId, rawValue) {
+      const parsed = parseInt(rawValue, 10);
+      state.quantities[itemId] = { qty: Number.isNaN(parsed) || parsed < 0 ? 0 : parsed };
+      state.customMessageOverride = null;
+      saveState();
+      renderOrderGrid();
+      renderSummaryAndWhatsApp();
+    }
+
+    function renderSuppliers() {
+      const chipsContainer = document.getElementById('supplierChips');
+      const cardContainer = document.getElementById('activeSupplierCard');
+      const activeSup = getSelectedSupplier();
+
+      if (state.suppliers.length === 0) {
+        chipsContainer.innerHTML = `<p class="text-xs text-creamMuted">No suppliers yet. Tap "+ Add Supplier".</p>`;
+      } else {
+        chipsContainer.innerHTML = state.suppliers
+          .map((sup) => {
+            const isSelected = sup.id === activeSup.id;
+            return `
+              <button
+                type="button"
+                onclick="selectSupplier('${sup.id}')"
+                class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
+                  isSelected ? 'gold-btn font-extrabold' : 'bg-obsidian/85 hover:bg-burgundy/60 text-cream gold-border'
+                }"
+              >
+                <span>${escapeHtml(sup.name)}</span>
+                ${sup.phone ? `<span class="text-[11px] opacity-80">${escapeHtml(sup.phone)}</span>` : ''}
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      cardContainer.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider text-gold font-bold">Selected Supplier</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-burgundy/75 text-goldBright font-semibold">
+              ${escapeHtml(activeSup.company || 'General')}
+            </span>
+          </div>
+          <h3 class="text-lg font-extrabold text-cream mt-1">${escapeHtml(activeSup.name)}</h3>
+          <p class="text-sm text-goldBright font-semibold mt-0.5">
+            ${activeSup.phone ? `📞 ${escapeHtml(activeSup.phone)}` : '📞 No phone saved yet'}
+          </p>
+          <p class="text-xs text-creamMuted mt-1.5 leading-relaxed">
+            ${escapeHtml(activeSup.notes || 'Ready for daily order entry')}
+          </p>
+        </div>
+        <div class="pt-2 border-t border-gold/15 flex items-center justify-between text-xs text-creamMuted">
+          <span>${state.suppliers.length} suppliers in book</span>
+          ${
+            activeSup.id
+              ? `<button type="button" onclick="openSupplierModal('${activeSup.id}')" class="text-goldBright hover:underline font-semibold">Edit / Delete →</button>`
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      const activeCat = getActiveCategory();
+
+      container.innerHTML = state.categories
+        .map((cat) => {
+          const isActive = cat.id === activeCat.id;
+          const badge = cat.type === 'cake' ? '1–4 pound' : 'Items';
+          return `
+            <div class="inline-flex items-center rounded-2xl shrink-0 ${
+              isActive ? 'bg-burgundyLight gold-border-strong shadow-md' : 'bg-obsidian/80 gold-border'
+            }">
+              <button
+                type="button"
+                onclick="selectCategory('${cat.id}')"
+                class="px-3.5 py-2.5 rounded-l-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 ${
+                  isActive ? 'text-goldBright' : 'text-creamMuted hover:text-cream'
+                }"
+              >
+                <span>${escapeHtml(cat.name)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-obsidian/70 text-gold">${badge}</span>
+              </button>
+              <button
+                type="button"
+                onclick="openCompanyModal('${cat.id}')"
+                title="Edit or Delete ${escapeHtml(cat.name)}"
+                class="px-2.5 py-2.5 text-xs ${
+                  isActive ? 'text-goldBright hover:bg-burgundy' : 'text-creamMuted hover:text-goldBright'
+                } rounded-r-2xl border-l border-gold/20"
+              >
+                ✎
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderOrderGrid() {
+      const container = document.getElementById('orderGridContainer');
+      const activeCat = getActiveCategory();
+      const query = (document.getElementById('itemSearchInput')?.value || '').trim().toLowerCase();
+
+      const matchingItems = state.items.filter((item) => {
+        const matchesCat = item.categoryId === activeCat.id;
+        const matchesSearch =
+          !query ||
+          item.name.toLowerCase().includes(query) ||
+          (item.unit || '').toLowerCase().includes(query) ||
+          activeCat.name.toLowerCase().includes(query);
+        return matchesCat && matchesSearch;
+      });
+
+      const totals = computeOrderTotals();
+      document.getElementById('gridTotalPounds').textContent = totals.totalPounds;
+      document.getElementById('gridTotalUnits').textContent = totals.totalUnits;
+
+      if (matchingItems.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-obsidian/75 gold-border p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-creamMuted">No items in "${escapeHtml(activeCat.name)}" yet.</p>
+            <button type="button" onclick="openItemModal(null)" class="px-4 py-2 rounded-xl text-xs font-bold gold-btn">
+              + Add Item to ${escapeHtml(activeCat.name)}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeCat.type === 'cake') {
+        container.innerHTML = matchingItems
+          .map((item) => {
+            const q = ensureCakeQty(item.id);
+            const p1 = Number(q.p1 || 0);
+            const p2 = Number(q.p2 || 0);
+            const p3 = Number(q.p3 || 0);
+            const p4 = Number(q.p4 || 0);
+            const rowPounds = p1 * 1 + p2 * 2 + p3 * 3 + p4 * 4;
+            const rowPieces = p1 + p2 + p3 + p4;
+            const hasOrder = rowPieces > 0;
+
+            return `
+              <div class="rounded-2xl p-3.5 sm:p-4 transition ${
+                hasOrder ? 'bg-obsidian/95 gold-border-strong shadow-md' : 'bg-obsidian/65 gold-border'
+              }">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="w-2.5 h-2.5 rounded-full ${hasOrder ? 'bg-goldBright' : 'bg-burgundyLight'}"></span>
+                    <h3 class="text-base font-extrabold text-cream">${escapeHtml(item.name)}</h3>
+                    <button
+                      type="button"
+                      onclick="openItemModal('${item.id}')"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-roast hover:bg-burgundy text-goldBright gold-border"
+                    >
+                      ✎ Edit / Delete
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs font-bold">
+                    <span class="px-2.5 py-1 rounded-xl bg-roast text-goldBright gold-border">
+                      ${rowPounds} pound
+                    </span>
+                    <span class="px-2.5 py-1 rounded-xl bg-roast text-creamMuted gold-border">
+                      ${rowPieces} pcs
+                    </span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  ${renderPoundBox(item.id, 'p1', '1 Pound', p1)}
+                  ${renderPoundBox(item.id, 'p2', '2 Pound', p2)}
+                  ${renderPoundBox(item.id, 'p3', '3 Pound', p3)}
+                  ${renderPoundBox(item.id, 'p4', '4 Pound', p4)}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      } else {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${matchingItems
+              .map((item) => {
+                const qty = Number(state.quantities[item.id]?.qty || 0);
+                const active = qty > 0;
+                return `
+                  <div class="rounded-2xl p-3.5 flex items-center justify-between gap-2 transition ${
+                    active ? 'bg-obsidian/95 gold-border-strong' : 'bg-obsidian/65 gold-border'
+                  }">
+                    <div class="min-w-0">
+                      <h3 class="text-sm sm:text-base font-bold text-cream truncate">${escapeHtml(item.name)}</h3>
+                      <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                        <span class="text-xs text-creamMuted">Size/Unit: <strong class="text-gold font-semibold">${escapeHtml(item.unit || 'Pcs')}</strong></span>
+                        <button
+                          type="button"
+                          onclick="openItemModal('${item.id}')"
+                          class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-roast hover:bg-burgundy text-goldBright gold-border"
+                        >
+                          ✎ Edit / Delete
+                        </button>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onclick="adjustStandardQty('${item.id}', -1)"
+                        aria-label="Decrease ${escapeHtml(item.name)}"
+                        class="w-9 h-9 rounded-xl bg-roast hover:bg-burgundy text-cream font-extrabold text-base gold-border flex items-center justify-center"
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        min="0"
+                        value="${qty}"
+                        onchange="setStandardQtyDirect('${item.id}', this.value)"
+                        aria-label="${escapeHtml(item.name)} quantity"
+                        class="w-12 h-9 rounded-xl bg-cocoa text-center font-extrabold text-sm text-goldBright gold-border focus:outline-none focus:border-goldBright"
+                      />
+                      <button
+                        type="button"
+                        onclick="adjustStandardQty('${item.id}', 1)"
+                        aria-label="Increase ${escapeHtml(item.name)}"
+                        class="w-9 h-9 rounded-xl gold-btn font-extrabold text-base flex items-center justify-center"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      }
+    }
+
+    function renderPoundBox(itemId, poundKey, label, val) {
+      const highlighted = val > 0;
+      return `
+        <div class="rounded-2xl p-2.5 ${
+          highlighted ? 'bg-burgundy/45 gold-border-strong' : 'bg-cocoa/90 gold-border'
+        }">
+          <div class="text-[11px] font-bold uppercase tracking-wide ${
+            highlighted ? 'text-goldBright' : 'text-creamMuted'
+          } text-center mb-1.5">
+            ${label}
+          </div>
+          <div class="flex items-center justify-between gap-1">
+            <button
+              type="button"
+              onclick="adjustCakePound('${itemId}', '${poundKey}', -1)"
+              class="w-9 h-9 rounded-xl bg-obsidian hover:bg-burgundy text-cream font-extrabold text-base gold-border flex items-center justify-center shrink-0"
+            >
+              −
+            </button>
+            <input
+              type="number"
+              min="0"
+              value="${val}"
+              onchange="setCakePoundDirect('${itemId}', '${poundKey}', this.value)"
+              class="w-11 h-9 rounded-xl bg-obsidian text-center text-sm font-extrabold ${
+                highlighted ? 'text-goldBright' : 'text-cream'
+              } gold-border focus:outline-none focus:border-goldBright"
+            />
+            <button
+              type="button"
+              onclick="adjustCakePound('${itemId}', '${poundKey}', 1)"
+              class="w-9 h-9 rounded-xl gold-btn font-extrabold text-base flex items-center justify-center shrink-0"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function getSelectedOrderLines() {
+      const lines = [];
+      const catMap = new Map(state.categories.map((c) => [c.id, c]));
+
+      for (const item of state.items) {
+        const cat = catMap.get(item.categoryId);
+        if (cat && cat.type === 'cake') {
+          const q = state.quantities[item.id] || {};
+          const p1 = Number(q.p1 || 0);
+          const p2 = Number(q.p2 || 0);
+          const p3 = Number(q.p3 || 0);
+          const p4 = Number(q.p4 || 0);
+          const totalPcs = p1 + p2 + p3 + p4;
+          const totalLbs = p1 * 1 + p2 * 2 + p3 * 3 + p4 * 4;
+
+          if (totalPcs > 0) {
+            const parts = [];
+            if (p1 > 0) parts.push(`1 pound × ${p1}`);
+            if (p2 > 0) parts.push(`2 pound × ${p2}`);
+            if (p3 > 0) parts.push(`3 pound × ${p3}`);
+            if (p4 > 0) parts.push(`4 pound × ${p4}`);
+            lines.push({
+              itemId: item.id,
+              name: item.name,
+              categoryName: cat.name,
+              isCake: true,
+              detail: parts.join(', '),
+              pounds: totalLbs,
+              qty: totalPcs,
+              unitLabel: 'pcs',
+            });
+          }
+        } else {
+          const qty = Number(state.quantities[item.id]?.qty || 0);
+          if (qty > 0) {
+            lines.push({
+              itemId: item.id,
+              name: item.name,
+              categoryName: cat ? cat.name : 'Items',
+              isCake: false,
+              detail: `${qty} ${item.unit || 'Pcs'}`,
+              pounds: 0,
+              qty,
+              unitLabel: item.unit || 'Pcs',
+            });
+          }
+        }
+      }
+      return lines;
+    }
+
+    function computeOrderTotals() {
+      const lines = getSelectedOrderLines();
+      let totalPounds = 0;
+      let totalUnits = 0;
+      for (const l of lines) {
+        totalPounds += l.pounds;
+        totalUnits += l.qty;
+      }
+      return { lineCount: lines.length, totalPounds, totalUnits, lines };
+    }
+
+    function buildWhatsAppMessage(supplier, lines, totals) {
+      const nowStr = new Date().toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+
+      const header = [
+        `*Apni Dhani Bakers — Order*`,
+        `_Swad Jo Apna Lage • Fresh • Tasty • Hygienic_`,
+        `Supplier: *${supplier.name}*`,
+        `Date: ${nowStr}`,
+        `--------------------------`,
+      ];
+
+      if (lines.length === 0) {
+        return [...header, `(No items selected yet)`].join('\n');
+      }
+
+      const body = lines.map((l, idx) => {
+        if (l.isCake) {
+          return `${idx + 1}. *${l.name}* — ${l.detail} _(${l.pounds} pound total)_`;
+        }
+        return `${idx + 1}. *${l.name}* — ${l.detail}`;
+      });
+
+      const footer = [
+        `--------------------------`,
+        `Total Lines: *${totals.lineCount}* | Cake Weight: *${totals.totalPounds} pound* | Total Qty: *${totals.totalUnits}*`,
+      ];
+
+      return [...header, ...body, ...footer].join('\n');
+    }
+
+    function renderSummaryAndWhatsApp() {
+      const supplier = getSelectedSupplier();
+      const totals = computeOrderTotals();
+
+      document.getElementById('summarySupplierTitle').textContent = supplier.name;
+      document.getElementById('summarySupplierMeta').textContent =
+        `${supplier.phone ? supplier.phone + ' • ' : ''}${supplier.company || 'Apni Dhani Bakers'}`;
+
+      document.getElementById('summaryLineCount').textContent = totals.lineCount;
+      document.getElementById('summaryTotalPounds').textContent = totals.totalPounds;
+      document.getElementById('summaryTotalQty').textContent = totals.totalUnits;
+
+      document.getElementById('mobileOrderCount').textContent = totals.lineCount;
+      document.getElementById('mobileTotalPounds').textContent = totals.totalPounds;
+      document.getElementById('mobileTotalQty').textContent = totals.totalUnits;
+      document.getElementById('historyCountBadge').textContent = state.history.length;
+
+      const listEl = document.getElementById('liveSummaryItems');
+      if (totals.lines.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-obsidian/70 gold-border p-4 text-center text-xs text-creamMuted">
+            Tap <strong class="text-goldBright">+</strong> on any cake pound size or item to build the order.
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = totals.lines
+          .map(
+            (l) => `
+            <div class="rounded-2xl bg-obsidian/85 gold-border px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-cream truncate">${escapeHtml(l.name)}</p>
+                <p class="text-xs text-goldBright font-medium">${escapeHtml(l.detail)}</p>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-roast text-cream shrink-0">
+                ${l.isCake ? `${l.pounds} pound` : `${l.qty}`}
+              </span>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      const textarea = document.getElementById('whatsappPreviewText');
+      if (state.customMessageOverride !== null) {
+        textarea.value = state.customMessageOverride;
+      } else {
+        textarea.value = buildWhatsAppMessage(supplier, totals.lines, totals);
+      }
+    }
+
+    function copyWhatsAppOrder() {
+      const text = document.getElementById('whatsappPreviewText').value.trim();
+      if (!text) {
+        showToast('Nothing to copy yet.', true);
+        return;
+      }
+      copyPlainText(text, 'WhatsApp order copied to clipboard!');
+    }
+
+    function sendOrderViaWhatsApp() {
+      const supplier = getSelectedSupplier();
+      const message = document.getElementById('whatsappPreviewText').value.trim();
+      const totals = computeOrderTotals();
+
+      if (totals.lines.length === 0 && !message) {
+        showToast('Please select at least one item before sending.', true);
+        return;
+      }
+
+      state.history.unshift({
+        id: 'ord-' + Date.now(),
+        timestamp: new Date().toISOString(),
+        supplierName: supplier.name,
+        supplierPhone: supplier.phone || '',
+        lineCount: totals.lineCount,
+        totalPounds: totals.totalPounds,
+        totalUnits: totals.totalUnits,
+        message,
+      });
+      if (state.history.length > 40) state.history = state.history.slice(0, 40);
+      saveState();
+      renderSummaryAndWhatsApp();
+
+      const digitsOnly = (supplier.phone || '').replace(/[^\d]/g, '');
+      const encodedText = encodeURIComponent(message);
+
+      if (!digitsOnly) {
+        copyPlainText(message, `No phone for ${supplier.name}. Order copied so you can paste in WhatsApp!`);
+        return;
+      }
+
+      const waUrl = `https://wa.me/${digitsOnly}?text=${encodedText}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast(`Opening WhatsApp for ${supplier.name}...`);
+    }
+
+    function clearCurrentOrder() {
+      state.quantities = {};
+      state.customMessageOverride = null;
+      saveState();
+      renderOrderGrid();
+      renderSummaryAndWhatsApp();
+      showToast('Order cleared for next entry.');
+    }
+
+    function scrollToSummary() {
+      const el = document.getElementById('orderSummarySection');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* Modals & CRUD */
+    function openModal(id) {
+      if (id === 'directoryModal') renderDirectoryModal();
+      if (id === 'backupModal') syncBackupTextarea();
+      if (id === 'historyModal') renderHistoryModal();
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    /* Supplier CRUD */
+    function openSupplierModal(supplierId) {
+      const sup = supplierId ? state.suppliers.find((s) => s.id === supplierId) : null;
+      document.getElementById('supplierModalTitle').textContent = sup ? 'Edit Supplier' : 'Add Supplier';
+      document.getElementById('supplierEditId').value = sup ? sup.id : '';
+      document.getElementById('supplierNameInput').value = sup ? sup.name : '';
+      document.getElementById('supplierPhoneInput').value = sup ? sup.phone : '';
+      document.getElementById('supplierCompanyInput').value = sup ? sup.company : '';
+      document.getElementById('supplierNotesInput').value = sup ? sup.notes : '';
+      document.getElementById('deleteSupplierBtn').classList.toggle('hidden', !sup);
+      openModal('supplierModal');
+    }
+
+    function saveSupplierForm(event) {
+      event.preventDefault();
+      const editId = document.getElementById('supplierEditId').value.trim();
+      const name = document.getElementById('supplierNameInput').value.trim();
+      const phone = document.getElementById('supplierPhoneInput').value.trim();
+      const company = document.getElementById('supplierCompanyInput').value.trim();
+      const notes = document.getElementById('supplierNotesInput').value.trim();
+      if (!name) return;
+
+      if (editId) {
+        const idx = state.suppliers.findIndex((s) => s.id === editId);
+        if (idx !== -1) {
+          state.suppliers[idx] = { ...state.suppliers[idx], name, phone, company, notes };
+          showToast(`Updated ${name}`);
+        }
+      } else {
+        const newSup = { id: 'sup-' + Date.now(), name, phone, company: company || 'General Supply', notes };
+        state.suppliers.push(newSup);
+        state.selectedSupplierId = newSup.id;
+        showToast(`Added ${name}`);
+      }
+
+      state.customMessageOverride = null;
+      saveState();
+      renderSuppliers();
+      renderSummaryAndWhatsApp();
+      closeModal('supplierModal');
+    }
+
+    function deleteCurrentEditingSupplier() {
+      const editId = document.getElementById('supplierEditId').value.trim();
+      if (!editId) return;
+      const sup = state.suppliers.find((s) => s.id === editId);
+      state.suppliers = state.suppliers.filter((s) => s.id !== editId);
+      if (state.selectedSupplierId === editId) {
+        state.selectedSupplierId = state.suppliers[0]?.id || '';
+      }
+      state.customMessageOverride = null;
+      saveState();
+      renderSuppliers();
+      renderSummaryAndWhatsApp();
+      closeModal('supplierModal');
+      showToast(`Deleted "${sup?.name || 'Supplier'}"`);
+    }
+
+    function renderDirectoryModal() {
+      const container = document.getElementById('directoryList');
+      container.innerHTML = state.suppliers
+        .map((sup) => {
+          const isCurrent = sup.id === state.selectedSupplierId;
+          return `
+            <div class="rounded-2xl bg-obsidian/85 p-3.5 ${
+              isCurrent ? 'gold-border-strong' : 'gold-border'
+            } flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="text-sm sm:text-base font-extrabold text-cream">${escapeHtml(sup.name)}</h4>
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-roast text-goldBright font-semibold">
+                    ${escapeHtml(sup.company || 'General')}
+                  </span>
+                </div>
+                <p class="text-xs text-gold font-semibold mt-0.5">${sup.phone ? escapeHtml(sup.phone) : 'No phone saved'}</p>
+                <p class="text-xs text-creamMuted mt-0.5">${escapeHtml(sup.notes || '')}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="selectSupplier('${sup.id}'); closeModal('directoryModal');"
+                  class="px-3.5 py-2 rounded-xl text-xs font-extrabold gold-btn"
+                >
+                  Select
+                </button>
+                <button
+                  type="button"
+                  onclick="closeModal('directoryModal'); openSupplierModal('${sup.id}');"
+                  class="px-3 py-2 rounded-xl text-xs font-bold bg-roast text-cream gold-border"
+                >
+                  Edit / Delete
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /* Company / Category CRUD */
+    function openCompanyModal(categoryId) {
+      const cat = categoryId ? state.categories.find((c) => c.id === categoryId) : null;
+      document.getElementById('companyModalTitle').textContent = cat ? 'Edit Company / Category' : 'Add Company / Category';
+      document.getElementById('companyEditId').value = cat ? cat.id : '';
+      document.getElementById('companyNameInput').value = cat ? cat.name : '';
+      document.getElementById('companyTypeInput').value = cat ? cat.type : 'standard';
+      document.getElementById('deleteCompanyBtn').classList.toggle('hidden', !cat || state.categories.length <= 1);
+      openModal('companyModal');
+    }
+
+    function saveCompanyForm(event) {
+      event.preventDefault();
+      const editId = document.getElementById('companyEditId').value.trim();
+      const name = document.getElementById('companyNameInput').value.trim();
+      const type = document.getElementById('companyTypeInput').value === 'cake' ? 'cake' : 'standard';
+      if (!name) return;
+
+      if (editId) {
+        const idx = state.categories.findIndex((c) => c.id === editId);
+        if (idx !== -1) {
+          state.categories[idx] = { ...state.categories[idx], name, type };
+          state.activeCategoryId = editId;
+          showToast(`Updated "${name}"`);
+        }
+      } else {
+        const newCat = { id: 'cat-' + Date.now(), name, type };
+        state.categories.push(newCat);
+        state.activeCategoryId = newCat.id;
+        showToast(`Added "${name}"`);
+      }
+
+      state.customMessageOverride = null;
+      saveState();
+      renderCategoryTabs();
+      renderOrderGrid();
+      renderSummaryAndWhatsApp();
+      closeModal('companyModal');
+    }
+
+    function deleteCurrentEditingCompany() {
+      const editId = document.getElementById('companyEditId').value.trim();
+      if (!editId || state.categories.length <= 1) {
+        showToast('At least one company/category must remain.', true);
+        return;
+      }
+      const cat = state.categories.find((c) => c.id === editId);
+      state.categories = state.categories.filter((c) => c.id !== editId);
+      const removedItems = state.items.filter((i) => i.categoryId === editId);
+      removedItems.forEach((i) => delete state.quantities[i.id]);
+      state.items = state.items.filter((i) => i.categoryId !== editId);
+
+      if (state.activeCategoryId === editId) {
+        state.activeCategoryId = state.categories[0].id;
+      }
+      state.customMessageOverride = null;
+      saveState();
+      renderCategoryTabs();
+      renderOrderGrid();
+      renderSummaryAndWhatsApp();
+      closeModal('companyModal');
+      showToast(`Deleted "${cat?.name || 'Company'}"`);
+    }
+
+    /* Item CRUD (Name & Size/Unit Edit + Delete) */
+    function openItemModal(itemId) {
+      const item = itemId ? state.items.find((i) => i.id === itemId) : null;
+      const select = document.getElementById('itemCategorySelect');
+      const targetCatId = item ? item.categoryId : getActiveCategory().id;
+
+      select.innerHTML = state.categories
+        .map((c) => `<option value="${c.id}" ${c.id === targetCatId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+        .join('');
+
+      document.getElementById('itemModalTitle').textContent = item ? 'Edit Item (Name & Size/Unit)' : 'Add New Item';
+      document.getElementById('itemEditId').value = item ? item.id : '';
+      document.getElementById('itemNameInput').value = item ? item.name : '';
+      const activeCat = state.categories.find((c) => c.id === targetCatId) || getActiveCategory();
+      document.getElementById('itemUnitInput').value = item ? item.unit || 'Pcs' : activeCat.type === 'cake' ? 'Pound' : 'Pcs';
+      document.getElementById('deleteItemBtn').classList.toggle('hidden', !item);
+      openModal('itemModal');
+    }
+
+    function saveItemForm(event) {
+      event.preventDefault();
+      const editId = document.getElementById('itemEditId').value.trim();
+      const categoryId = document.getElementById('itemCategorySelect').value;
+      const name = document.getElementById('itemNameInput').value.trim();
+      const unit = document.getElementById('itemUnitInput').value.trim() || 'Pcs';
+      if (!name) return;
+
+      if (editId) {
+        const idx = state.items.findIndex((i) => i.id === editId);
+        if (idx !== -1) {
+          state.items[idx] = { ...state.items[idx], categoryId, name, unit };
+          showToast(`Updated "${name}" (${unit})`);
+        }
+      } else {
+        const newItem = { id: 'itm-' + Date.now(), categoryId, name, unit };
+        state.items.push(newItem);
+        showToast(`Added "${name}" (${unit})`);
+      }
+
+      state.activeCategoryId = categoryId;
+      state.customMessageOverride = null;
+      saveState();
+      renderCategoryTabs();
+      renderOrderGrid();
+      renderSummaryAndWhatsApp();
+      closeModal('itemModal');
+    }
+
+    function deleteCurrentEditingItem() {
+      const editId = document.getElementById('itemEditId').value.trim();
+      if (!editId) return;
+      const item = state.items.find((i) => i.id === editId);
+      state.items = state.items.filter((i) => i.id !== editId);
+      delete state.quantities[editId];
+      state.customMessageOverride = null;
+      saveState();
+      renderOrderGrid();
+      renderSummaryAndWhatsApp();
+      closeModal('itemModal');
+      showToast(`Deleted "${item?.name || 'Item'}"`);
+    }
+
+    /* Backup & Restore */
+    function syncBackupTextarea() {
+      const area = document.getElementById('backupJsonArea');
+      if (area) {
+        area.value = JSON.stringify(
+          {
+            exportedAt: new Date().toISOString(),
+            suppliers: state.suppliers,
+            categories: state.categories,
+            items: state.items,
+            quantities: state.quantities,
+            history: state.history,
+          },
+          null,
+          2
+        );
+      }
+    }
+
+    function copyBackupJSON() {
+      syncBackupTextarea();
+      const text = document.getElementById('backupJsonArea').value;
+      copyPlainText(text, 'JSON backup copied! Paste into iPhone Notes as a safety copy.');
+    }
+
+    function exportBackupJSON() {
+      try {
+        syncBackupTextarea();
+        const jsonStr = document.getElementById('backupJsonArea').value;
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `apni-dhani-pos-backup-${dateStamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON file downloaded!');
+      } catch (err) {
+        console.error('Export error:', err);
+        copyBackupJSON();
+      }
+    }
+
+    function importBackupJSON() {
+      try {
+        const raw = document.getElementById('backupJsonArea').value.trim();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.suppliers) || !Array.isArray(parsed.items)) {
+          showToast('Invalid backup format: missing suppliers or items.', true);
+          return;
+        }
+        state.suppliers = parsed.suppliers;
+        state.categories =
+          Array.isArray(parsed.categories) && parsed.categories.length > 0
+            ? parsed.categories
+            : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        state.items = parsed.items;
+        state.quantities = parsed.quantities && typeof parsed.quantities === 'object' ? parsed.quantities : {};
+        state.history = Array.isArray(parsed.history) ? parsed.history : [];
+        state.selectedSupplierId = state.suppliers[0]?.id || '';
+        state.activeCategoryId = state.categories[0]?.id || '';
+        state.customMessageOverride = null;
+
+        saveState();
+        renderAll();
+        closeModal('backupModal');
+        showToast('Backup restored successfully!');
+      } catch (err) {
+        console.error('Import error:', err);
+        showToast('Could not parse JSON. Please check formatting.', true);
+      }
+    }
+
+    function resetToDefaultCatalog() {
+      state.suppliers = JSON.parse(JSON.stringify(DEFAULT_SUPPLIERS));
+      state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      state.quantities = {};
+      state.selectedSupplierId = state.suppliers[0].id;
+      state.activeCategoryId = state.categories[0].id;
+      state.customMessageOverride = null;
+      saveState();
+      renderAll();
+      syncBackupTextarea();
+      showToast('Default Apni Dhani catalog restored.');
+    }
+
+    /* Order History */
+    function renderHistoryModal() {
+      const container = document.getElementById('historyListContainer');
+      if (state.history.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-obsidian/70 gold-border p-6 text-center text-xs text-creamMuted">
+            No sent orders logged yet. Orders sent via WhatsApp appear here automatically.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.history
+        .map((entry, index) => {
+          const dt = new Date(entry.timestamp).toLocaleString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+          return `
+            <div class="rounded-2xl bg-obsidian/85 gold-border p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-sm font-extrabold text-goldBright">${escapeHtml(entry.supplierName)}</span>
+                  <span class="text-[11px] text-creamMuted ml-2">${escapeHtml(dt)}</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyHistoryEntry(${index})"
+                  class="px-3 py-1 rounded-xl text-xs font-bold bg-roast hover:bg-burgundy text-cream gold-border"
+                >
+                  Copy
+                </button>
+              </div>
+              <p class="text-xs text-creamMuted">
+                ${entry.lineCount} lines • ${entry.totalPounds} pound • ${entry.totalUnits} total qty
+              </p>
+              <pre class="text-[11px] text-cream/90 bg-cocoa rounded-xl p-2.5 overflow-x-auto whitespace-pre-wrap">${escapeHtml(entry.message)}</pre>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function copyHistoryEntry(idx) {
+      const item = state.history[idx];
+      if (!item) return;
+      copyPlainText(item.message, 'Historical order copied!');
+    }
+
+    function clearHistoryList() {
+      state.history = [];
+      saveState();
+      renderHistoryModal();
+      renderSummaryAndWhatsApp();
+      showToast('Order history cleared.');
+    }
+
+    /* Utilities */
+    function copyPlainText(text, successMsg) {
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        helper.setSelectionRange(0, helper.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(helper);
+        if (ok) {
+          showToast(successMsg);
+        } else {
+          showToast('Select and copy manually from the message box.', true);
+        }
+      } catch (err) {
+        console.error('Copy failed:', err);
+        showToast('Copy failed on this device.', true);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderAll() {
+      toggleHomeScreenGuide(state.showHomeGuide);
+      renderSuppliers();
+      renderCategoryTabs();
+      renderOrderGrid();
+      renderSummaryAndWhatsApp();
+    }
+
+    window.onload = function () {
+      loadState();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
