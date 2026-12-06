@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="My Oder" />
+  <meta name="theme-color" content="#2b1810" />
+  <title>My Oder — Smart Order & Khata Book</title>
+  <style>
+    :root {
+      --bg: #140c08;
+      --card: #22140d;
+      --card-2: #2d1b12;
+      --gold: #e5b869;
+      --gold-dark: #c99742;
+      --cream: #fdf6ec;
+      --muted: #cbb69e;
+      --border: #4a3020;
+      --green: #25d366;
+      --red: #ef4444;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 0 0 85px 0;
+      background: var(--bg); color: var(--cream);
+      touch-action: manipulation;
+    }
+    header {
+      background: linear-gradient(135deg, #2b1810, #1a0e09);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .app-badge {
+      background: var(--gold); color: #1b0f08;
+      font-weight: 800; font-size: 11px; padding: 3px 8px;
+      border-radius: 999px; letter-spacing: 0.4px; text-transform: uppercase;
+    }
+    .save-status {
+      font-size: 11px; font-weight: 700; color: #86efac;
+      background: rgba(37,211,102,0.12); border: 1px solid rgba(37,211,102,0.35);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .shop-brand {
+      display: flex; align-items: center; gap: 10px; margin-top: 7px;
+    }
+    .shop-logo {
+      width: 44px; height: 44px; border-radius: 11px;
+      background: var(--card-2); border: 1.5px solid var(--gold);
+      object-fit: cover; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--gold); font-size: 16px; flex-shrink: 0;
+    }
+    .shop-title { font-size: 17px; font-weight: 800; color: var(--gold); margin: 0; }
+    .shop-tagline { font-size: 11px; color: var(--muted); margin: 1px 0 0 0; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 12px;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      touch-action: manipulation;
+    }
+    .btn-gold { background: var(--gold); color: #1c1008; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--cream); }
+    .btn-green { background: var(--green); color: #082412; }
+    .btn-red { background: rgba(239,68,68,0.18); border: 1px solid var(--red); color: #fca5a5; }
+    .btn-blue { background: rgba(56,189,248,0.18); border: 1px solid var(--blue); color: #bae6fd; }
+    .btn-sm { padding: 5px 8px; font-size: 11.5px; border-radius: 8px; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 6px; padding: 9px 12px 0 12px;
+    }
+    .tab {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 6px; border-radius: 10px; font-weight: 700; font-size: 12.5px;
+      text-align: center; cursor: pointer; touch-action: manipulation;
+    }
+    .tab.active {
+      background: var(--gold); color: #1b0f08; border-color: var(--gold);
+    }
+
+    .container { padding: 10px 12px; max-width: 920px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 12.5px; font-weight: 800; color: var(--gold);
+      letter-spacing: 0.4px; text-transform: uppercase; margin: 0 0 8px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      flex-wrap: wrap;
+    }
+    input, select, textarea {
+      width: 100%; background: #160d08; color: var(--cream);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font-size: 13.5px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 135px; }
+
+    .company-pill-bar {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 5px; margin-top: 7px;
+    }
+    .company-pill {
+      padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--cream); font-size: 12.5px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; touch-action: manipulation;
+    }
+    .company-pill.active {
+      background: var(--gold); color: #1a0f08; border-color: var(--gold);
+    }
+
+    .active-party-box {
+      background: var(--card-2); border: 1px solid var(--gold-dark);
+      border-radius: 11px; padding: 10px 12px; margin-top: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .party-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .due-badge {
+      background: rgba(239,68,68,0.18); border: 1px solid var(--red);
+      color: #fecaca; padding: 3px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+    }
+    .clear-badge {
+      background: rgba(37,211,102,0.16); border: 1px solid var(--green);
+      color: #bbf7d0; padding: 3px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+    }
+
+    .catalog-shell {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--card);
+      min-height: 430px;
+    }
+    .cat-rail {
+      width: 96px;
+      flex-shrink: 0;
+      background: #1a0f0a;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      max-height: 68vh;
+    }
+    .cat-rail-item {
+      position: relative;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(74, 48, 32, 0.45);
+      touch-action: manipulation;
+      background: transparent;
+    }
+    .cat-rail-item.active { background: var(--card-2); }
+    .cat-rail-item.active::after {
+      content: "";
+      position: absolute;
+      right: 0; top: 6px; bottom: 6px;
+      width: 4px;
+      border-radius: 4px 0 0 4px;
+      background: var(--green);
+    }
+    .cat-thumb {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 21px; overflow: hidden; flex-shrink: 0;
+    }
+    .cat-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .cat-label {
+      font-size: 11px; font-weight: 700; line-height: 1.15;
+      color: var(--muted); word-break: break-word;
+    }
+    .cat-rail-item.active .cat-label { color: var(--gold); font-weight: 800; }
+    .cat-add-rail {
+      padding: 10px 6px; display: flex; flex-direction: column;
+      align-items: center; gap: 4px; cursor: pointer;
+      color: var(--gold); font-size: 11px; font-weight: 800;
+      border-bottom: 1px solid rgba(74, 48, 32, 0.45);
+    }
+
+    .catalog-right {
+      flex: 1; min-width: 0; padding: 10px;
+      display: flex; flex-direction: column;
+    }
+    .active-cat-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #1a0f0a; border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 9px; margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .subcat-strip {
+      display: flex; gap: 6px; overflow-x: auto;
+      padding-bottom: 8px; margin-bottom: 8px;
+      border-bottom: 1px solid rgba(74, 48, 32, 0.5); align-items: center;
+    }
+    .subcat-chip {
+      padding: 5px 10px; border-radius: 999px;
+      background: #160d08; border: 1px solid var(--border);
+      color: var(--muted); font-size: 11.5px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; touch-action: manipulation;
+    }
+    .subcat-chip.active {
+      background: rgba(37, 211, 102, 0.16);
+      border-color: var(--green); color: #86efac;
+    }
+    .subcat-add-chip {
+      padding: 5px 9px; border-radius: 999px;
+      background: rgba(229, 184, 105, 0.14);
+      border: 1px dashed var(--gold); color: var(--gold);
+      font-size: 11px; font-weight: 800; white-space: nowrap; cursor: pointer;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 9px;
+    }
+    .item-card {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    }
+    .item-photo-wrap {
+      position: relative; width: 100%; height: 102px;
+      border-radius: 10px; overflow: hidden; background: #160d08;
+      border: 1px solid var(--border); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      user-select: none;
+    }
+    .item-photo-wrap:active { transform: scale(0.97); border-color: var(--gold); }
+    .item-photo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-photo-placeholder { font-size: 28px; color: var(--muted); opacity: 0.8; }
+    .veg-dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 14px; height: 14px; border: 1.5px solid #16a34a;
+      background: #ffffff; border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .veg-dot::after {
+      content: ""; width: 7px; height: 7px; border-radius: 50%; background: #16a34a;
+    }
+    .qty-pill-badge {
+      position: absolute; top: 5px; left: 5px;
+      background: var(--green); color: #062110;
+      border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      padding: 2px 7px; pointer-events: none;
+    }
+    .add-pill-btn {
+      background: #160d08; border: 1.5px solid #22c55e;
+      color: #4ade80; border-radius: 8px; padding: 4px 10px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer;
+      white-space: nowrap; touch-action: manipulation;
+    }
+    .add-pill-btn:active { background: #22c55e; color: #071b0e; }
+    .item-name { font-weight: 800; font-size: 13px; color: var(--cream); line-height: 1.2; }
+    .item-sub-tag {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      color: var(--gold); background: rgba(229, 184, 105, 0.12);
+      border: 1px solid rgba(229, 184, 105, 0.35);
+      border-radius: 6px; padding: 1px 6px; margin-top: 3px;
+    }
+    .move-btn {
+      background: #160d08; border: 1px solid var(--border); color: var(--gold);
+      border-radius: 6px; padding: 2px 5px; font-size: 10.5px; font-weight: 800;
+      cursor: pointer; touch-action: manipulation; line-height: 1.2;
+    }
+    .move-btn:active { background: var(--gold); color: #160d08; }
+    .move-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .item-unit { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+
+    .pound-options {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 5px; margin-top: 4px;
+    }
+    .pound-box {
+      background: #160d08; border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px 5px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .pound-label { font-size: 10.5px; font-weight: 800; color: var(--gold); }
+    .pound-ctrl {
+      display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 2px;
+    }
+    .mini-qty-btn {
+      width: 22px; height: 22px; border: none; border-radius: 6px;
+      background: var(--card); color: var(--gold); font-size: 14px; font-weight: 800; cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .qty-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #160d08; border-radius: 8px; padding: 3px 5px;
+      border: 1px solid #22c55e;
+    }
+    .qty-btn {
+      width: 26px; height: 24px; border: none; border-radius: 6px;
+      background: var(--card); color: #4ade80; font-size: 15px; font-weight: 800; cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .order-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px;
+    }
+    .order-row:last-child { border-bottom: none; }
+
+    .ledger-entry {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px; margin-bottom: 10px;
+    }
+    .receipt-thumb {
+      width: 64px; height: 64px; border-radius: 8px; object-fit: cover;
+      border: 1px solid var(--gold); cursor: pointer;
+    }
+
+    .sub-manage-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #160d08; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 8px; margin-bottom: 6px;
+    }
+
+    .pdf-backdrop {
+      position: fixed; inset: 0; background: #120b07;
+      display: none; flex-direction: column; z-index: 200;
+    }
+    .pdf-backdrop.open { display: flex; }
+    .pdf-topbar {
+      background: #24150e; border-bottom: 1px solid var(--border);
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .pdf-scroll {
+      flex: 1; overflow-y: auto; padding: 14px; background: #2c2623;
+    }
+    .pdf-sheet {
+      background: #ffffff; color: #111111; border-radius: 10px;
+      padding: 20px; max-width: 740px; margin: 0 auto; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--gold);
+      border-radius: 16px; padding: 16px; width: 100%; max-width: 460px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .hidden { display: none !important; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #pdfSheetPrintArea, #pdfSheetPrintArea * { visibility: visible; }
+      #pdfSheetPrintArea { position: fixed; inset: 0; margin: 0; padding: 18px; background: #fff; color: #000; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <div style="display:flex; align-items:center; gap:7px;">
+      <span class="app-badge">📱 My Oder</span>
+      <span id="saveIndicator" class="save-status">💾 Saved ✓</span>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="openShopModal()">⚙️ Shop Settings</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('backup')">💾 Backup</button>
+    </div>
+  </div>
+  <div class="shop-brand">
+    <img id="headerLogoImg" class="shop-logo hidden" alt="Logo" />
+    <div id="headerLogoFallback" class="shop-logo">MO</div>
+    <div style="flex:1; min-width:0;">
+      <h1 id="headerShopName" class="shop-title">Apni Dhani Bakers</h1>
+      <p id="headerTagline" class="shop-tagline">Swad Jo Apna Lage • Fresh • Tasty • Hygienic</p>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button type="button" id="tab-order" class="tab active" onclick="switchTab('order')">🛒 Order Grid</button>
+  <button type="button" id="tab-khata" class="tab" onclick="switchTab('khata')">📸 Bill & Khata</button>
+  <button type="button" id="tab-backup" class="tab" onclick="switchTab('backup')">💾 Backup / Data</button>
+</div>
+
+<!-- TAB 1: ORDER GRID -->
+<div id="view-order" class="container">
+  <div class="card">
+    <div class="section-title">
+      <span>🏢 Active Supplier / Party & Company</span>
+      <button type="button" class="btn btn-gold btn-sm" onclick="openCompanyModal()">+ Add Company</button>
+    </div>
+    <div class="row">
+      <div class="col">
+        <input type="text" id="companySearchInput" placeholder="🔍 Search company name or phone..." oninput="renderCompanies()" />
+      </div>
+      <div class="col">
+        <select id="companySelect" onchange="selectCompany(this.value)"></select>
+      </div>
+    </div>
+    <div id="companyPills" class="company-pill-bar"></div>
+    <div id="activePartyCard" class="active-party-box"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span id="catalogHeaderTitle">📂 Company Category & Items</span>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openCategoryModal('main')">+ Category</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openEditCategoryModal()">✎ Edit Cat</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openBulkItemModal()">⚡ Bulk Add</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="openItemModal()">+ Add Item</button>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:8px;">
+      <div class="col">
+        <input type="text" id="itemSearchInput" placeholder="🔍 Search biscuit, chocolate, chips, candy..." oninput="renderItems()" />
+      </div>
+      <div style="width:138px;">
+        <input type="tel" id="orderPhoneOverride" placeholder="📞 Party Phone" oninput="syncOrderPhone(this.value)" />
+      </div>
+    </div>
+    <div class="catalog-shell">
+      <div id="categoryRail" class="cat-rail"></div>
+      <div class="catalog-right">
+        <div id="activeCatBanner" class="active-cat-banner"></div>
+        <div id="subCategoryStrip" class="subcat-strip"></div>
+        <div id="itemGrid" class="item-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>🧾 Current Order Summary</span>
+      <button type="button" class="btn btn-red btn-sm" onclick="clearCart()">Clear</button>
+    </div>
+    <div id="cartList"></div>
+    <div class="row" style="margin-top:12px;">
+      <button type="button" class="btn btn-blue col" onclick="openOrderPDFView()">📄 Open Order PDF</button>
+      <button type="button" class="btn btn-green col" onclick="sendWhatsAppOrder()">💬 Send on WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: CAMERA BILL & KHATA BOOK -->
+<div id="view-khata" class="container hidden">
+  <div class="card">
+    <div class="section-title">
+      <span>📸 Party Bill & Payment Receipt (Khata Book)</span>
+    </div>
+    <div class="row" style="margin-bottom:10px;">
+      <div class="col">
+        <label>Select Supplier / Party</label>
+        <select id="khataCompanySelect" onchange="selectCompany(this.value); renderKhata();"></select>
+      </div>
+      <div class="col" style="display:flex; align-items:flex-end;">
+        <div id="khataBalanceBanner" style="width:100%;"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:10px;">
+      <div class="col">
+        <label>Entry Type</label>
+        <select id="khataType">
+          <option value="bill">🧾 Bill Aaya (+ Baki Amount Badhega)</option>
+          <option value="payment">💸 Payment Kiya / Receipt (- Baki Kam Hoga)</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Amount (₹) (Photo lete hi auto-detect, ya manual badlein)</label>
+        <input type="number" id="khataAmount" placeholder="Auto or type ₹..." />
+      </div>
+    </div>
+    <div id="ocrStatusText" style="font-size:12px; color:var(--gold); margin-bottom:8px; display:none;"></div>
+    <div class="row" style="margin-bottom:10px;">
+      <div class="col">
+        <label>Note / Bill No. (Optional)</label>
+        <input type="text" id="khataNote" placeholder="e.g. Biscuit bill #104 / UPI paid" />
+      </div>
+      <div class="col">
+        <label>📷 Bill / Receipt Photo (Camera or Gallery)</label>
+        <input type="file" id="khataPhotoInput" accept="image/*" capture="environment" onchange="previewKhataPhoto(event)" />
+      </div>
+    </div>
+    <div id="khataPhotoPreviewWrap" class="hidden" style="margin-bottom:10px;">
+      <img id="khataPhotoPreview" class="receipt-thumb" alt="Preview" />
+      <span style="font-size:12px; color:var(--muted); margin-left:8px;">Photo attached (saved safely in DB)</span>
+    </div>
+    <button type="button" class="btn btn-gold" style="width:100%;" onclick="addKhataEntry()">✅ Save Entry & Update Baki Balance</button>
+  </div>
+
+  <div class="card">
+    <div class="section-title"><span>📒 Party Khata History & Photos</span></div>
+    <div id="khataHistoryList"></div>
+  </div>
+</div>
+
+<!-- TAB 3: BACKUP & RESTORE -->
+<div id="view-backup" class="container hidden">
+  <div class="card">
+    <div class="section-title"><span>💾 JSON Backup & Restore</span></div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">
+      Data automatically browser + IndexedDB me save hota hai. Extra suraksha ke liye JSON backup copy ya download karke rakhein.
+    </p>
+    <div class="row" style="margin-bottom:10px;">
+      <button type="button" class="btn btn-gold col" onclick="exportJSON()">📋 Copy JSON Backup</button>
+      <button type="button" class="btn btn-blue col" onclick="downloadJSONFile()">⬇️ Download .json File</button>
+    </div>
+    <textarea id="backupTextarea" rows="7" placeholder="Yahan JSON backup paste karein..."></textarea>
+    <button type="button" class="btn btn-green" style="width:100%; margin-top:10px;" onclick="restoreJSON()">♻️ Restore From JSON Above</button>
+  </div>
+</div>
+
+<!-- IN-APP ORDER PDF PREVIEW MODAL -->
+<div id="pdfPreviewModal" class="pdf-backdrop">
+  <div class="pdf-topbar">
+    <button type="button" class="btn btn-gold btn-sm" onclick="closePDFView()">← Back to App</button>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="btn btn-green btn-sm" onclick="shareOrderFromPDF()">💬 WhatsApp</button>
+      <button type="button" class="btn btn-blue btn-sm" onclick="printOrderPDF()">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+  <div class="pdf-scroll">
+    <div id="pdfSheetPrintArea" class="pdf-sheet"></div>
+  </div>
+</div>
+
+<!-- SHOP SETTINGS MODAL -->
+<div id="shopModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-title">
+      <span>⚙️ Shop Branding Settings</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('shopModal')">✕</button>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Shop Name</label>
+      <input type="text" id="setShopName" placeholder="e.g. Apni Dhani Bakers" />
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Tagline (Blank chhodenge to hat jayegi)</label>
+      <input type="text" id="setTagline" placeholder="e.g. Swad Jo Apna Lage • Fresh • Tasty • Hygienic" />
+      <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="document.getElementById('setTagline').value=''">🗑️ Remove Tagline</button>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Shop Logo Upload</label>
+      <input type="file" id="setLogoInput" accept="image/*" onchange="handleLogoUpload(event)" />
+      <div style="margin-top:6px; display:flex; align-items:center; gap:8px;">
+        <img id="modalLogoPreview" class="shop-logo hidden" alt="Logo Preview" />
+        <button type="button" class="btn btn-red btn-sm" onclick="removeShopLogo()">Remove Logo</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-gold" style="width:100%;" onclick="saveShopSettings()">💾 Save Shop Settings</button>
+  </div>
+</div>
+
+<!-- COMPANY ADD/EDIT MODAL -->
+<div id="companyModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-title">
+      <span id="companyModalTitle">➕ Add Company / Party</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('companyModal')">✕</button>
+    </div>
+    <input type="hidden" id="editCompanyId" />
+    <div style="margin-bottom:10px;">
+      <label>Company / Supplier Name *</label>
+      <input type="text" id="compNameInput" placeholder="e.g. Parle / Cadbury / Havmor" />
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>WhatsApp / Phone Number</label>
+      <input type="tel" id="compPhoneInput" placeholder="e.g. 9876543210" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Opening Baki Balance (₹) (Optional)</label>
+      <input type="number" id="compOpeningDueInput" placeholder="0" />
+    </div>
+    <button type="button" class="btn btn-gold" style="width:100%;" onclick="saveCompany()">✅ Save Company</button>
+  </div>
+</div>
+
+<!-- ADD CATEGORY / SUB-COLUMN MODAL -->
+<div id="categoryModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-title">
+      <span id="catAddModalTitle">📂 Add Category / Sub-Column</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('categoryModal')">✕</button>
+    </div>
+    <p id="catCompanyHint" style="font-size:12px; color:var(--gold); margin-top:0;"></p>
+    <div style="margin-bottom:10px;">
+      <label>Kya jodhna hai?</label>
+      <select id="catModeSelect" onchange="toggleCatMode()">
+        <option value="main">📁 Nayi Main Category (jaise Biscuit, Chocolate, Chips, Candy)</option>
+        <option value="sub">➕ Current Category me Sub-Column (jaise Cream Biscuit, Dark Chocolate)</option>
+      </select>
+    </div>
+    <div id="mainCatNameWrap" style="margin-bottom:10px;">
+      <label>New Main Category Name *</label>
+      <input type="text" id="newMainCatName" placeholder="e.g. Biscuits / Chocolates / Chips" />
+    </div>
+    <div id="subCatNameWrap" class="hidden" style="margin-bottom:10px;">
+      <label>New Sub-Column Name *</label>
+      <input type="text" id="newSubCatName" placeholder="e.g. Cream Biscuit / Salted Chips" />
+    </div>
+    <div id="catEmojiWrap" style="margin-bottom:12px;">
+      <label>Category Icon Emoji (Optional)</label>
+      <input type="text" id="newCatEmoji" value="🍪" maxlength="4" />
+    </div>
+    <button type="button" class="btn btn-gold" style="width:100%;" onclick="saveCategoryOrSub()">✅ Save</button>
+  </div>
+</div>
+
+<!-- EDIT / MANAGE CATEGORY & SUB-COLUMNS MODAL -->
+<div id="editCategoryModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-title">
+      <span>✎ Edit Category & Sub-Columns</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('editCategoryModal')">✕</button>
+    </div>
+    <input type="hidden" id="editingCatId" />
+    <div class="row" style="margin-bottom:10px;">
+      <div style="flex:3;">
+        <label>Category Name *</label>
+        <input type="text" id="editCatNameInput" placeholder="e.g. Biscuits" />
+      </div>
+      <div style="flex:1; min-width:75px;">
+        <label>Emoji</label>
+        <input type="text" id="editCatEmojiInput" maxlength="4" />
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Category Photo (Optional — left rail me dikhegi)</label>
+      <input type="file" id="editCatPhotoInput" accept="image/*" onchange="handleCatPhotoUpload(event)" />
+      <div id="catPhotoPreviewRow" class="hidden" style="margin-top:6px; display:flex; align-items:center; gap:8px;">
+        <img id="modalCatPhotoPreview" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--gold);" alt="Cat Preview" />
+        <button type="button" class="btn btn-red btn-sm" onclick="removeCatPhoto()">Remove Photo</button>
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Sub-Columns (Edit / Delete / Add)</label>
+      <div id="editSubCatsList"></div>
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <input type="text" id="quickNewSubInput" placeholder="Naya sub-column naam..." />
+        <button type="button" class="btn btn-outline btn-sm" onclick="quickAddSubInEdit()">+ Add</button>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-red col" onclick="deleteEditingCategory()">🗑️ Delete Category</button>
+      <button type="button" class="btn btn-gold col" onclick="saveEditedCategory()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM ADD/EDIT MODAL -->
+<div id="itemModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-title">
+      <span id="itemModalTitle">➕ Add Item</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('itemModal')">✕</button>
+    </div>
+    <input type="hidden" id="editItemId" />
+    <div style="margin-bottom:10px;">
+      <label>Item Name *</label>
+      <input type="text" id="itemNameInput" placeholder="e.g. Parle-G / Dairy Milk Silk / Lays Classic" />
+    </div>
+    <div class="row" style="margin-bottom:10px;">
+      <div class="col">
+        <label>Category</label>
+        <select id="itemCategorySelect" onchange="populateItemSubCatDropdown()"></select>
+      </div>
+      <div class="col">
+        <label>Sub-Column</label>
+        <select id="itemSubCategorySelect"></select>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Item Type / Unit</label>
+      <select id="itemTypeSelect" onchange="togglePoundConfig()">
+        <option value="custom_unit">📦 Standard Item (Custom Size / Unit jaise 1 box / 1 petti / 400g / pcs)</option>
+        <option value="cake_pounds">🎂 Cake (1, 2, 3, 4 pound options ek saath)</option>
+      </select>
+    </div>
+    <div id="customUnitWrap" style="margin-bottom:12px;">
+      <label>Size / Unit</label>
+      <input type="text" id="itemUnitInput" placeholder="e.g. 1 box / 12 pcs / 400g" value="1 box" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>📷 Item Photo (Optional — photo tap karte hi item order me add hoga)</label>
+      <input type="file" id="itemPhotoInput" accept="image/*" onchange="handleItemPhotoUpload(event)" />
+      <div id="itemPhotoPreviewRow" class="hidden" style="margin-top:8px; display:flex; align-items:center; gap:8px;">
+        <img id="modalItemPhotoPreview" style="width:58px;height:58px;border-radius:10px;object-fit:cover;border:1px solid var(--gold);" alt="Item Preview" />
+        <button type="button" class="btn btn-red btn-sm" onclick="removeItemPhoto()">Remove Photo</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-gold" style="width:100%;" onclick="saveItem()">✅ Save Item</button>
+  </div>
+</div>
+
+<!-- BULK ADD ITEMS MODAL -->
+<div id="bulkItemModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-title">
+      <span>⚡ Ek Saath Kai Items Jodein</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('bulkItemModal')">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted); margin-top:0;">
+      Har line me ek item likhein. Sab selected category & sub-column me turant add honge.
+    </p>
+    <div class="row" style="margin-bottom:10px;">
+      <div class="col">
+        <label>Category</label>
+        <select id="bulkCategorySelect" onchange="populateBulkSubCatDropdown()"></select>
+      </div>
+      <div class="col">
+        <label>Sub-Column</label>
+        <select id="bulkSubCategorySelect"></select>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Default Unit / Size</label>
+      <select id="bulkItemTypeSelect" onchange="toggleBulkUnit()">
+        <option value="custom_unit">📦 Other Item (Custom Unit jaise 1 box / 400g / 1kg)</option>
+        <option value="cake_pounds">🎂 Cake (1, 2, 3, 4 pound options)</option>
+      </select>
+    </div>
+    <div id="bulkCustomUnitWrap" style="margin-bottom:10px;">
+      <label>Default Size / Unit</label>
+      <input type="text" id="bulkItemUnitInput" value="1 box" placeholder="e.g. 1 box / pcs / 400g" />
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Items List (Ek line = Ek item)</label>
+      <textarea id="bulkItemsTextarea" rows="6" placeholder="Hide & Seek&#10;Bourbon&#10;Monaco&#10;Krackjack"></textarea>
+    </div>
+    <button type="button" class="btn btn-gold" style="width:100%;" onclick="saveBulkItems()">✅ Sab Items Add Karein</button>
+  </div>
+</div>
+
+<!-- IMAGE VIEWER MODAL -->
+<div id="imgViewerModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('imgViewerModal')">
+  <div class="modal" style="text-align:center;">
+    <img id="fullReceiptImg" style="max-width:100%; border-radius:10px;" alt="Receipt" />
+    <button type="button" class="btn btn-gold" style="margin-top:10px; width:100%;" onclick="closeModal('imgViewerModal')">Close</button>
+  </div>
+</div>
+
+<script>
+  var STORAGE_KEY = 'my_oder_app_v6_meta';
+  var IDB_NAME = 'MyOderPersistentDB';
+  var IDB_STORE = 'store';
+  var dbInstance = null;
+  var mediaCache = {};
+  var ocrScriptLoading = null;
+
+  function openMediaDB() {
+    return new Promise(function(resolve) {
+      if (dbInstance) return resolve(dbInstance);
+      if (!window.indexedDB) return resolve(null);
+      try {
+        var req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function(e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = function(e) {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = function() { resolve(null); };
+      } catch (err) { resolve(null); }
+    });
+  }
+
+  function idbGet(key) {
+    return openMediaDB().then(function(db) {
+      if (!db) return null;
+      return new Promise(function(resolve) {
+        try {
+          var tx = db.transaction(IDB_STORE, 'readonly');
+          var req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = function() { resolve(req.result || null); };
+          req.onerror = function() { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    });
+  }
+
+  function idbPut(key, val) {
+    return openMediaDB().then(function(db) {
+      if (!db) return;
+      return new Promise(function(resolve) {
+        try {
+          var tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(val, key);
+          tx.oncomplete = function() { resolve(); };
+          tx.onerror = function() { resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }
+
+  function idbDelete(key) {
+    return openMediaDB().then(function(db) {
+      if (!db) return;
+      return new Promise(function(resolve) {
+        try {
+          var tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(key);
+          tx.oncomplete = function() { resolve(); };
+          tx.onerror = function() { resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }
+
+  function getMedia(mediaId) {
+    if (!mediaId) return '';
+    if (mediaId.indexOf('data:') === 0) return mediaId;
+    return mediaCache[mediaId] || '';
+  }
+
+  function setMedia(mediaId, dataUrl) {
+    if (!mediaId) return;
+    if (dataUrl) {
+      mediaCache[mediaId] = dataUrl;
+      idbPut('media_' + mediaId, dataUrl);
+    } else {
+      delete mediaCache[mediaId];
+      idbDelete('media_' + mediaId);
+    }
+  }
+
+  function makeStarterCategoriesForCompany(compId) {
+    return [
+      { id: 'cat_' + compId + '_1', name: 'Biscuits', emoji: '🍪', photoId: '', subCats: ['All', 'Cream', 'Glucose', 'Cookies'] },
+      { id: 'cat_' + compId + '_2', name: 'Chocolates', emoji: '🍫', photoId: '', subCats: ['All', 'Bars', 'Toffee', 'Gift Pack'] },
+      { id: 'cat_' + compId + '_3', name: 'Chips & Namkeen', emoji: '🥔', photoId: '', subCats: ['All', 'Chips', 'Namkeen', 'Kurkure'] },
+      { id: 'cat_' + compId + '_4', name: 'General / Other', emoji: '📦', photoId: '', subCats: ['All'] }
+    ];
+  }
+
+  var state = {
+    shop: {
+      name: 'Apni Dhani Bakers',
+      tagline: 'Swad Jo Apna Lage • Fresh • Tasty • Hygienic',
+      logoId: ''
+    },
+    companies: [
+      { id: 'c1', name: 'General Snacks & Bakery Distributor', phone: '9876543210' }
+    ],
+    companyCategories: {
+      c1: makeStarterCategoriesForCompany('c1')
+    },
+    activeCatByCompany: { c1: 'cat_c1_1' },
+    activeSubByCompany: { c1: 'All' },
+    items: [
+      { id: 'i1', companyId: 'c1', categoryId: 'cat_c1_1', subCategory: 'Cream', name: 'Oreo Biscuit', isCake: false, unit: '1 box', photoId: '' },
+      { id: 'i2', companyId: 'c1', categoryId: 'cat_c1_1', subCategory: 'Glucose', name: 'Parle-G Gold', isCake: false, unit: '1 box', photoId: '' },
+      { id: 'i3', companyId: 'c1', categoryId: 'cat_c1_2', subCategory: 'Bars', name: 'Dairy Milk Silk', isCake: false, unit: '1 box', photoId: '' },
+      { id: 'i4', companyId: 'c1', categoryId: 'cat_c1_3', subCategory: 'Chips', name: 'Lays Magic Masala', isCake: false, unit: '1 petti', photoId: '' }
+    ],
+    activeCompanyId: 'c1',
+    cart: {},
+    khata: []
+  };
+
+  var tempLogoData = '';
+  var tempKhataPhoto = '';
+  var tempItemPhoto = '';
+  var tempCatPhoto = '';
+  var tempEditSubCats = [];
+
+  function normalizeCategoryList(cats, compId) {
+    var base = (Array.isArray(cats) && cats.length) ? cats : makeStarterCategoriesForCompany(compId);
+    return base.map(function(cat) {
+      var subs = (Array.isArray(cat.subCats) && cat.subCats.length) ? cat.subCats.slice() : ['All'];
+      if (subs.indexOf('All') === -1) subs.unshift('All');
+      var pid = cat.photoId || '';
+      if (!pid && cat.photo && cat.photo.indexOf('data:') === 0) {
+        pid = 'm_cat_' + cat.id;
+        mediaCache[pid] = cat.photo;
+      }
+      return {
+        id: cat.id,
+        name: cat.name,
+        emoji: cat.emoji || '📦',
+        photoId: pid,
+        subCats: subs
+      };
+    });
+  }
+
+  function ensureCompanyCatalog(compId) {
+    if (!compId) return;
+    if (!state.companyCategories[compId] || !state.companyCategories[compId].length) {
+      state.companyCategories[compId] = makeStarterCategoriesForCompany(compId);
+    } else {
+      state.companyCategories[compId] = normalizeCategoryList(state.companyCategories[compId], compId);
+    }
+    var cats = state.companyCategories[compId];
+    var actCatId = state.activeCatByCompany[compId];
+    if (!actCatId || !cats.find(function(c) { return c.id === actCatId; })) {
+      state.activeCatByCompany[compId] = cats[0].id;
+    }
+    if (!state.activeSubByCompany[compId]) {
+      state.activeSubByCompany[compId] = 'All';
+    }
+  }
+
+  function getCurrentCompanyCategories() {
+    var compId = state.activeCompanyId;
+    ensureCompanyCatalog(compId);
+    return state.companyCategories[compId] || [];
+  }
+
+  function getActiveCategory() {
+    var cats = getCurrentCompanyCategories();
+    var actId = state.activeCatByCompany[state.activeCompanyId];
+    return cats.find(function(c) { return c.id === actId; }) || cats[0];
+  }
+
+  function getActiveSubCategory() {
+    return state.activeSubByCompany[state.activeCompanyId] || 'All';
+  }
+
+  function applyParsedData(parsed) {
+    if (!parsed) return;
+    var companies = (Array.isArray(parsed.companies) && parsed.companies.length) ? parsed.companies : state.companies;
+    var compCats = parsed.companyCategories || {};
+    var actCatMap = parsed.activeCatByCompany || {};
+    var actSubMap = parsed.activeSubByCompany || {};
+
+    if (!parsed.companyCategories && Array.isArray(parsed.categories) && parsed.categories.length) {
+      companies.forEach(function(c) {
+        compCats[c.id] = normalizeCategoryList(parsed.categories, c.id);
+        actCatMap[c.id] = parsed.activeCategoryId || compCats[c.id][0].id;
+        actSubMap[c.id] = parsed.activeSubCategory || 'All';
+      });
+    }
+
+    companies.forEach(function(c) {
+      if (!compCats[c.id] || !compCats[c.id].length) {
+        compCats[c.id] = makeStarterCategoriesForCompany(c.id);
+      } else {
+        compCats[c.id] = normalizeCategoryList(compCats[c.id], c.id);
+      }
+      if (!actCatMap[c.id] || !compCats[c.id].find(function(x) { return x.id === actCatMap[c.id]; })) {
+        actCatMap[c.id] = compCats[c.id][0].id;
+      }
+      if (!actSubMap[c.id]) actSubMap[c.id] = 'All';
+    });
+
+    var items = Array.isArray(parsed.items) ? parsed.items.map(function(it) {
+      var cList = compCats[it.companyId] || [];
+      var validCat = cList.find(function(x) { return x.id === it.categoryId; });
+      var fallbackCatId = cList[0] ? cList[0].id : 'cat_default';
+      var pid = it.photoId || '';
+      if (!pid && it.photo && it.photo.indexOf('data:') === 0) {
+        pid = 'm_item_' + it.id;
+        mediaCache[pid] = it.photo;
+      }
+      return {
+        id: it.id,
+        companyId: it.companyId,
+        categoryId: validCat ? validCat.id : fallbackCatId,
+        subCategory: it.subCategory || 'All',
+        name: it.name,
+        isCake: Boolean(it.isCake),
+        unit: it.unit || (it.isCake ? 'pound' : '1 box'),
+        photoId: pid
+      };
+    }) : state.items;
+
+    var shopObj = parsed.shop || state.shop;
+    var logoId = shopObj.logoId || '';
+    if (!logoId && shopObj.logo && shopObj.logo.indexOf('data:') === 0) {
+      logoId = 'm_shop_logo';
+      mediaCache[logoId] = shopObj.logo;
+    }
+
+    var khataList = Array.isArray(parsed.khata) ? parsed.khata.map(function(k) {
+      var pid = k.photoId || '';
+      if (!pid && k.photo && k.photo.indexOf('data:') === 0) {
+        pid = 'm_khata_' + k.id;
+        mediaCache[pid] = k.photo;
+      }
+      return {
+        id: k.id,
+        companyId: k.companyId,
+        type: k.type,
+        amount: k.amount,
+        note: k.note,
+        photoId: pid,
+        date: k.date
+      };
+    }) : [];
+
+    state = {
+      shop: {
+        name: shopObj.name || 'Apni Dhani Bakers',
+        tagline: shopObj.tagline !== undefined ? shopObj.tagline : 'Swad Jo Apna Lage • Fresh • Tasty • Hygienic',
+        logoId: logoId
+      },
+      companies: companies,
+      companyCategories: compCats,
+      activeCatByCompany: actCatMap,
+      activeSubByCompany: actSubMap,
+      items: items,
+      activeCompanyId: parsed.activeCompanyId || companies[0].id,
+      cart: parsed.cart || {},
+      khata: khataList
+    };
+  }
+
+  function loadStateSync() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY)
+        || localStorage.getItem('my_oder_app_v5')
+        || localStorage.getItem('my_oder_app_v4')
+        || localStorage.getItem('my_oder_app_v3')
+        || localStorage.getItem('my_oder_app_v2');
+      if (saved) applyParsedData(JSON.parse(saved));
+    } catch (e) { console.error(e); }
+
+    if (!state.companies.find(function(c) { return c.id === state.activeCompanyId; }) && state.companies.length) {
+      state.activeCompanyId = state.companies[0].id;
+    }
+    ensureCompanyCatalog(state.activeCompanyId);
+  }
+
+  function hydrateMediaFromIDB() {
+    var idsToLoad = [];
+    if (state.shop.logoId) idsToLoad.push(state.shop.logoId);
+    Object.keys(state.companyCategories).forEach(function(cid) {
+      (state.companyCategories[cid] || []).forEach(function(cat) {
+        if (cat.photoId) idsToLoad.push(cat.photoId);
+      });
+    });
+    state.items.forEach(function(it) { if (it.photoId) idsToLoad.push(it.photoId); });
+    state.khata.forEach(function(k) { if (k.photoId) idsToLoad.push(k.photoId); });
+
+    idsToLoad = idsToLoad.filter(function(v, i, a) { return v && a.indexOf(v) === i; });
+    if (!idsToLoad.length) return;
+
+    Promise.all(idsToLoad.map(function(mid) {
+      if (mediaCache[mid]) return Promise.resolve();
+      return idbGet('media_' + mid).then(function(dataUrl) {
+        if (dataUrl) mediaCache[mid] = dataUrl;
+      });
+    })).then(function() {
+      renderHeader();
+      renderCatalog();
+      renderKhata();
+    });
+  }
+
+  var saveStatusTimer = null;
+  function flashSavedBadge(ok) {
+    var el = document.getElementById('saveIndicator');
+    if (!el) return;
+    el.textContent = ok ? '💾 Saved ✓' : '⚠️ Save Issue';
+    el.style.color = ok ? '#86efac' : '#fca5a5';
+    clearTimeout(saveStatusTimer);
+    saveStatusTimer = setTimeout(function() {
+      el.textContent = '💾 Saved ✓';
+      el.style.color = '#86efac';
+    }, 1500);
+  }
+
+  function saveState() {
+    var ok = false;
+    try {
+      var serialized = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      ok = true;
+    } catch (e) {
+      console.error('localStorage save failed:', e);
+    }
+    idbPut('state_snapshot', JSON.parse(JSON.stringify(state))).then(function() {
+      flashSavedBadge(ok || true);
+    });
+  }
+
+  function renderHeader() {
+    document.getElementById('headerShopName').textContent = state.shop.name || 'My Shop';
+    var tagEl = document.getElementById('headerTagline');
+    if (state.shop.tagline && state.shop.tagline.trim() !== '') {
+      tagEl.textContent = state.shop.tagline;
+      tagEl.classList.remove('hidden');
+    } else {
+      tagEl.classList.add('hidden');
+    }
+    var img = document.getElementById('headerLogoImg');
+    var fb = document.getElementById('headerLogoFallback');
+    var logoUrl = getMedia(state.shop.logoId);
+    if (logoUrl) {
+      img.src = logoUrl;
+      img.classList.remove('hidden');
+      fb.classList.add('hidden');
+    } else {
+      img.classList.add('hidden');
+      fb.classList.remove('hidden');
+      var initials = (state.shop.name || 'MO').split(' ').map(function(w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
+      fb.textContent = initials || 'MO';
+    }
+  }
+
+  function getCompanyDue(companyId) {
+    return state.khata
+      .filter(function(e) { return e.companyId === companyId; })
+      .reduce(function(sum, e) { return e.type === 'bill' ? sum + Number(e.amount || 0) : sum - Number(e.amount || 0); }, 0);
+  }
+
+  function renderCompanies() {
+    var q = (document.getElementById('companySearchInput').value || '').toLowerCase().trim();
+    var filtered = state.companies.filter(function(c) {
+      return c.name.toLowerCase().indexOf(q) !== -1 || (c.phone || '').indexOf(q) !== -1;
+    });
+
+    var select = document.getElementById('companySelect');
+    var khataSelect = document.getElementById('khataCompanySelect');
+    select.innerHTML = '';
+    khataSelect.innerHTML = '';
+
+    state.companies.forEach(function(c) {
+      var opt1 = document.createElement('option');
+      opt1.value = c.id;
+      opt1.textContent = c.name + (c.phone ? ' (' + c.phone + ')' : '');
+      if (c.id === state.activeCompanyId) opt1.selected = true;
+      select.appendChild(opt1);
+
+      var opt2 = opt1.cloneNode(true);
+      if (c.id === state.activeCompanyId) opt2.selected = true;
+      khataSelect.appendChild(opt2);
+    });
+
+    var pills = document.getElementById('companyPills');
+    pills.innerHTML = '';
+    filtered.forEach(function(c) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'company-pill' + (c.id === state.activeCompanyId ? ' active' : '');
+      btn.textContent = c.name;
+      btn.onclick = function() { selectCompany(c.id); };
+      pills.appendChild(btn);
+    });
+
+    var active = state.companies.find(function(c) { return c.id === state.activeCompanyId; });
+    var box = document.getElementById('activePartyCard');
+    if (!active) {
+      box.innerHTML = '<span>No company selected. Click + Add Company.</span>';
+      document.getElementById('orderPhoneOverride').value = '';
+      return;
+    }
+
+    document.getElementById('orderPhoneOverride').value = active.phone || '';
+    var due = getCompanyDue(active.id);
+    var dueBadge = due > 0
+      ? '<span class="due-badge">Baki: ₹' + due.toLocaleString('en-IN') + '</span>'
+      : '<span class="clear-badge">Baki: ₹' + due.toLocaleString('en-IN') + '</span>';
+
+    box.innerHTML =
+      '<div>' +
+        '<div style="font-weight:800; font-size:15px; color:var(--gold);">' + escapeHtml(active.name) + '</div>' +
+        '<div class="party-meta">📞 ' + escapeHtml(active.phone || 'No phone saved') + ' &nbsp;•&nbsp; ' + dueBadge + '</div>' +
+      '</div>' +
+      '<div style="display:flex; gap:6px;">' +
+        '<button type="button" class="btn btn-outline btn-sm" onclick="openCompanyModal(\'' + active.id + '\')">✎ Edit</button>' +
+        '<button type="button" class="btn btn-red btn-sm" onclick="deleteCompany(\'' + active.id + '\')">🗑️ Delete</button>' +
+      '</div>';
+  }
+
+  function selectCompany(id) {
+    state.activeCompanyId = id;
+    ensureCompanyCatalog(id);
+    saveState();
+    renderCompanies();
+    renderCatalog();
+    renderCart();
+    renderKhata();
+  }
+
+  function syncOrderPhone(val) {
+    var active = state.companies.find(function(c) { return c.id === state.activeCompanyId; });
+    if (active) {
+      active.phone = val.trim();
+      saveState();
+      renderCompanies();
+    }
+  }
+
+  function selectCategory(catId) {
+    var compId = state.activeCompanyId;
+    state.activeCatByCompany[compId] = catId;
+    var cats = getCurrentCompanyCategories();
+    var cat = cats.find(function(c) { return c.id === catId; });
+    state.activeSubByCompany[compId] = (cat && cat.subCats && cat.subCats[0]) ? cat.subCats[0] : 'All';
+    saveState();
+    renderCatalog();
+  }
+
+  function selectSubCategory(subName) {
+    state.activeSubByCompany[state.activeCompanyId] = subName;
+    saveState();
+    renderCatalog();
+  }
+
+  function renderCatalog() {
+    var rail = document.getElementById('categoryRail');
+    var subStrip = document.getElementById('subCategoryStrip');
+    var catBanner = document.getElementById('activeCatBanner');
+    var cats = getCurrentCompanyCategories();
+    var activeCat = getActiveCategory();
+    var activeComp = state.companies.find(function(c) { return c.id === state.activeCompanyId; });
+
+    rail.innerHTML = '';
+    cats.forEach(function(cat) {
+      var isAct = activeCat && cat.id === activeCat.id;
+      var compCatItems = state.items.filter(function(it) {
+        return it.companyId === state.activeCompanyId && it.categoryId === cat.id;
+      });
+      var photoItem = compCatItems.find(function(it) { return Boolean(getMedia(it.photoId)); });
+      var coverPhoto = getMedia(cat.photoId) || (photoItem ? getMedia(photoItem.photoId) : '');
+
+      var itemDiv = document.createElement('div');
+      itemDiv.className = 'cat-rail-item' + (isAct ? ' active' : '');
+      itemDiv.onclick = function() { selectCategory(cat.id); };
+
+      var thumbHtml = coverPhoto
+        ? '<img src="' + coverPhoto + '" alt="' + escapeHtml(cat.name) + '" />'
+        : '<span>' + escapeHtml(cat.emoji || '📦') + '</span>';
+
+      itemDiv.innerHTML =
+        '<div class="cat-thumb">' + thumbHtml + '</div>' +
+        '<div class="cat-label">' + escapeHtml(cat.name) + '</div>';
+      rail.appendChild(itemDiv);
+    });
+
+    var addRailDiv = document.createElement('div');
+    addRailDiv.className = 'cat-add-rail';
+    addRailDiv.onclick = function() { openCategoryModal('main'); };
+    addRailDiv.innerHTML = '<div class="cat-thumb" style="border-style:dashed;color:var(--gold);">+</div><div>Add Cat</div>';
+    rail.appendChild(addRailDiv);
+
+    if (activeCat) {
+      document.getElementById('catalogHeaderTitle').textContent =
+        (activeComp ? activeComp.name + ' • ' : '') + (activeCat.emoji || '📦') + ' ' + activeCat.name;
+
+      catBanner.innerHTML =
+        '<div style="display:flex;align-items:center;gap:6px;min-width:0;">' +
+          '<span style="font-size:15px;">' + escapeHtml(activeCat.emoji || '📦') + '</span>' +
+          '<strong style="font-size:13px;color:var(--gold);">' + escapeHtml(activeCat.name) + '</strong>' +
+        '</div>' +
+        '<div style="display:flex;gap:5px;">' +
+          '<button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px;font-size:11px;" onclick="openEditCategoryModal()">✎ Edit Category</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px;font-size:11px;" onclick="openCategoryModal(\'sub\')">+ Sub-Col</button>' +
+        '</div>';
+
+      var subs = (activeCat.subCats && activeCat.subCats.length) ? activeCat.subCats : ['All'];
+      var currSub = getActiveSubCategory();
+      if (subs.indexOf(currSub) === -1) {
+        currSub = subs[0];
+        state.activeSubByCompany[state.activeCompanyId] = currSub;
+      }
+
+      subStrip.innerHTML = subs.map(function(sc) {
+        var actClass = (sc === currSub) ? 'subcat-chip active' : 'subcat-chip';
+        var safeArg = sc.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return '<button type="button" class="' + actClass + '" onclick="selectSubCategory(\'' + safeArg + '\')">' + escapeHtml(sc) + '</button>';
+      }).join('') +
+      '<button type="button" class="subcat-add-chip" onclick="openCategoryModal(\'sub\')">+ Sub</button>';
+    } else {
+      catBanner.innerHTML = '';
+      subStrip.innerHTML = '';
+    }
+
+    renderItems();
+  }
+
+  function isCakeItem(it) {
+    if (typeof it.isCake === 'boolean') return it.isCake;
+    return /cake/i.test(it.name || '');
+  }
+
+  function formatUnit(u) {
+    if (!u) return '1 box';
+    return String(u).replace(/\blbs?\b/gi, 'pound');
+  }
+
+  function getItemTotalQty(it) {
+    if (isCakeItem(it)) {
+      return [1, 2, 3, 4].reduce(function(sum, p) {
+        return sum + (state.cart[it.id + '__' + p + 'p'] || 0);
+      }, 0);
+    }
+    return state.cart[it.id] || 0;
+  }
+
+  function tapItemPhotoAdd(itemId) {
+    var it = state.items.find(function(x) { return x.id === itemId; });
+    if (!it) return;
+    if (isCakeItem(it)) changeQty(it.id + '__1p', 1);
+    else changeQty(it.id, 1);
+  }
+
+  function moveItemOrder(itemId, direction) {
+    var compId = state.activeCompanyId;
+    var activeCat = getActiveCategory();
+    var catId = activeCat ? activeCat.id : '';
+    var pool = state.items.filter(function(x) {
+      return x.companyId === compId && x.categoryId === catId;
+    });
+    var idx = pool.findIndex(function(x) { return x.id === itemId; });
+    if (idx === -1) return;
+    var targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= pool.length) return;
+
+    var itemA = pool[idx];
+    var itemB = pool[targetIdx];
+    var posA = state.items.indexOf(itemA);
+    var posB = state.items.indexOf(itemB);
+    if (posA === -1 || posB === -1) return;
+
+    state.items[posA] = itemB;
+    state.items[posB] = itemA;
+
+    saveState();
+    renderItems();
+    renderCart();
+  }
+
+  function renderItems() {
+    var grid = document.getElementById('itemGrid');
+    var q = (document.getElementById('itemSearchInput').value || '').toLowerCase().trim();
+    var activeCat = getActiveCategory();
+    var catId = activeCat ? activeCat.id : '';
+    var subCat = getActiveSubCategory();
+
+    var list = state.items.filter(function(it) {
+      if (it.companyId !== state.activeCompanyId) return false;
+      var matchSearch = !q ||
+        it.name.toLowerCase().indexOf(q) !== -1 ||
+        (it.unit || '').toLowerCase().indexOf(q) !== -1 ||
+        (it.subCategory || '').toLowerCase().indexOf(q) !== -1;
+      if (q) return matchSearch;
+      if (it.categoryId !== catId) return false;
+      if (subCat && subCat !== 'All') {
+        return (it.subCategory || 'All').toLowerCase() === subCat.toLowerCase();
+      }
+      return true;
+    });
+
+    if (!list.length) {
+      grid.innerHTML = '<div style="color:var(--muted); font-size:12.5px; grid-column:1/-1; padding:12px 4px;">Is category me abhi koi item nahi hai. Upar <b>+ Add Item</b> ya <b>⚡ Bulk Add</b> se item jodein.</div>';
+      return;
+    }
+
+    grid.innerHTML = '';
+    list.forEach(function(it, idx) {
+      var card = document.createElement('div');
+      card.className = 'item-card';
+      var totalQ = getItemTotalQty(it);
+      var qtyPill = totalQ > 0 ? '<span class="qty-pill-badge">Added: ' + totalQ + '</span>' : '';
+      var isFirst = (idx === 0) && !q;
+      var isLast = (idx === list.length - 1) && !q;
+      var itemPhotoUrl = getMedia(it.photoId);
+
+      var photoAreaHtml =
+        '<div class="item-photo-wrap" onclick="tapItemPhotoAdd(\'' + it.id + '\')" title="Tap photo to add item">' +
+          qtyPill +
+          '<span class="veg-dot" title="Veg"></span>' +
+          (itemPhotoUrl
+            ? '<img src="' + itemPhotoUrl + '" class="item-photo-img" alt="' + escapeHtml(it.name) + '" />'
+            : '<div class="item-photo-placeholder">' + (isCakeItem(it) ? '🎂' : (activeCat ? activeCat.emoji : '📦')) + '</div>') +
+        '</div>';
+
+      var subBadge = (it.subCategory && it.subCategory !== 'All')
+        ? '<span class="item-sub-tag">' + escapeHtml(it.subCategory) + '</span>'
+        : '';
+
+      var ctrlBarHtml =
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:2px; margin-top:4px;">' +
+          '<div style="display:flex; gap:2px;">' +
+            '<button type="button" class="move-btn" ' + (isFirst ? 'disabled' : '') + ' onclick="moveItemOrder(\'' + it.id + '\', -1)" title="Move Up">↑</button>' +
+            '<button type="button" class="move-btn" ' + (isLast ? 'disabled' : '') + ' onclick="moveItemOrder(\'' + it.id + '\', 1)" title="Move Down">↓</button>' +
+          '</div>' +
+          '<div style="display:flex; gap:3px;">' +
+            '<button type="button" class="btn btn-outline btn-sm" style="padding:2px 5px;font-size:10.5px;" onclick="openItemModal(\'' + it.id + '\')">✎</button>' +
+            '<button type="button" class="btn btn-red btn-sm" style="padding:2px 5px;font-size:10.5px;" onclick="deleteItem(\'' + it.id + '\')">✕</button>' +
+          '</div>' +
+        '</div>';
+
+      if (isCakeItem(it)) {
+        var pounds = [1, 2, 3, 4];
+        var boxesHtml = pounds.map(function(p) {
+          var key = it.id + '__' + p + 'p';
+          var qty = state.cart[key] || 0;
+          return '<div class="pound-box">' +
+            '<span class="pound-label">' + p + ' pound</span>' +
+            '<div class="pound-ctrl">' +
+              '<button type="button" class="mini-qty-btn" onclick="changeQty(\'' + key + '\', -1)">−</button>' +
+              '<span style="font-weight:800; font-size:12px;">' + qty + '</span>' +
+              '<button type="button" class="mini-qty-btn" onclick="changeQty(\'' + key + '\', 1)">+</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        card.innerHTML =
+          '<div>' + photoAreaHtml + ctrlBarHtml + '<div class="item-name" style="margin-top:4px;">' + escapeHtml(it.name) + '</div>' + subBadge + '</div>' +
+          '<div class="pound-options">' + boxesHtml + '</div>';
+      } else {
+        var qty = state.cart[it.id] || 0;
+        var actionHtml = qty > 0
+          ? '<div class="qty-bar">' +
+              '<button type="button" class="qty-btn" onclick="changeQty(\'' + it.id + '\', -1)">−</button>' +
+              '<span style="font-weight:800; font-size:13.5px; color:#86efac;">' + qty + '</span>' +
+              '<button type="button" class="qty-btn" onclick="changeQty(\'' + it.id + '\', 1)">+</button>' +
+            '</div>'
+          : '<button type="button" class="add-pill-btn" onclick="changeQty(\'' + it.id + '\', 1)">ADD</button>';
+
+        card.innerHTML =
+          '<div>' + photoAreaHtml + ctrlBarHtml + '<div class="item-name" style="margin-top:4px;">' + escapeHtml(it.name) + '</div>' + subBadge + '</div>' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-top:4px;">' +
+            '<span class="item-unit">' + escapeHtml(formatUnit(it.unit)) + '</span>' +
+            actionHtml +
+          '</div>';
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  function changeQty(cartKey, delta) {
+    var next = (state.cart[cartKey] || 0) + delta;
+    if (next <= 0) delete state.cart[cartKey];
+    else state.cart[cartKey] = next;
+    saveState();
+    renderItems();
+    renderCart();
+  }
+
+  function clearCart() {
+    var activeItemIds = state.items.filter(function(i) { return i.companyId === state.activeCompanyId; }).map(function(i) { return i.id; });
+    Object.keys(state.cart).forEach(function(k) {
+      var baseId = k.split('__')[0];
+      if (activeItemIds.indexOf(baseId) !== -1) delete state.cart[k];
+    });
+    saveState();
+    renderItems();
+    renderCart();
+  }
+
+  function getActiveOrderLines() {
+    var lines = [];
+    var companyItems = state.items.filter(function(it) { return it.companyId === state.activeCompanyId; });
+    var cats = getCurrentCompanyCategories();
+    companyItems.forEach(function(it) {
+      var catObj = cats.find(function(c) { return c.id === it.categoryId; });
+      var tagLabel = (catObj ? catObj.name : '') + ((it.subCategory && it.subCategory !== 'All') ? ' • ' + it.subCategory : '');
+      if (isCakeItem(it)) {
+        [1, 2, 3, 4].forEach(function(p) {
+          var key = it.id + '__' + p + 'p';
+          var q = state.cart[key] || 0;
+          if (q > 0) lines.push({ name: it.name, unit: p + ' pound', tag: tagLabel, qty: q });
+        });
+      } else {
+        var q = state.cart[it.id] || 0;
+        if (q > 0) lines.push({ name: it.name, unit: formatUnit(it.unit), tag: tagLabel, qty: q });
+      }
+    });
+    return lines;
+  }
+
+  function renderCart() {
+    var listEl = document.getElementById('cartList');
+    var lines = getActiveOrderLines();
+    if (!lines.length) {
+      listEl.innerHTML = '<div style="color:var(--muted); font-size:13px;">No items selected yet. ADD par tap karein ya photo touch karein.</div>';
+      return;
+    }
+    listEl.innerHTML = lines.map(function(l, idx) {
+      return '<div class="order-row">' +
+        '<span><b>' + (idx + 1) + '. ' + escapeHtml(l.name) + '</b> <span style="color:var(--muted);">(' + escapeHtml(l.unit) + (l.tag ? ' • ' + escapeHtml(l.tag) : '') + ')</span></span>' +
+        '<span style="font-weight:800; color:var(--gold);">× ' + l.qty + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function buildOrderText() {
+    var active = state.companies.find(function(c) { return c.id === state.activeCompanyId; });
+    var lines = getActiveOrderLines();
+    if (!active || !lines.length) return '';
+    var dateStr = new Date().toLocaleDateString('en-IN');
+    var msg = '*' + (state.shop.name || 'My Oder') + '* — Order\n';
+    msg += 'Party: *' + active.name + '*\n';
+    msg += 'Date: ' + dateStr + '\n';
+    msg += '------------------------\n';
+    lines.forEach(function(l, i) {
+      msg += (i + 1) + '. ' + l.name + ' (' + l.unit + (l.tag ? ' • ' + l.tag : '') + ') — *' + l.qty + '*\n';
+    });
+    msg += '------------------------\n';
+    msg += 'Sent via My Oder';
+    return msg;
+  }
+
+  function sendWhatsAppOrder() {
+    var lines = getActiveOrderLines();
+    if (!lines.length) { alert('Pehle kam se kam 1 item select karein.'); return; }
+    var active = state.companies.find(function(c) { return c.id === state.activeCompanyId; });
+    var text = encodeURIComponent(buildOrderText());
+    var phone = ((active && active.phone) ? active.phone : '').replace(/\D/g, '');
+    if (phone.length === 10) phone = '91' + phone;
+    var url = phone ? ('https://wa.me/' + phone + '?text=' + text) : ('https://wa.me/?text=' + text);
+    window.open(url, '_blank');
+  }
+
+  function openOrderPDFView() {
+    var lines = getActiveOrderLines();
+    if (!lines.length) { alert('Order PDF dekhne ke liye pehle kam se kam 1 item select karein.'); return; }
+    var active = state.companies.find(function(c) { return c.id === state.activeCompanyId; });
+    var dateStr = new Date().toLocaleString('en-IN');
+    var logoUrl = getMedia(state.shop.logoId);
+    var logoHtml = logoUrl ? '<img src="' + logoUrl + '" style="width:52px;height:52px;border-radius:10px;object-fit:cover;" />' : '';
+    var taglineHtml = state.shop.tagline ? '<div style="font-size:12px;color:#555;">' + escapeHtml(state.shop.tagline) + '</div>' : '';
+
+    var rowsHtml = lines.map(function(l, i) {
+      return '<tr>' +
+        '<td style="padding:8px;border:1px solid #ccc;">' + (i + 1) + '</td>' +
+        '<td style="padding:8px;border:1px solid #ccc;font-weight:bold;">' + escapeHtml(l.name) + '</td>' +
+        '<td style="padding:8px;border:1px solid #ccc;">' + escapeHtml(l.tag || '-') + '</td>' +
+        '<td style="padding:8px;border:1px solid #ccc;">' + escapeHtml(l.unit) + '</td>' +
+        '<td style="padding:8px;border:1px solid #ccc;text-align:center;font-weight:bold;">' + l.qty + '</td>' +
+      '</tr>';
+    }).join('');
+
+    document.getElementById('pdfSheetPrintArea').innerHTML =
+      '<div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #222;padding-bottom:10px;margin-bottom:14px;">' +
+        logoHtml +
+        '<div><h2 style="margin:0;color:#111;">' + escapeHtml(state.shop.name || 'My Shop') + '</h2>' + taglineHtml + '</div>' +
+      '</div>' +
+      '<div style="margin-bottom:4px;"><strong>Supplier / Party:</strong> ' + escapeHtml(active ? active.name : '') + ((active && active.phone) ? ' (' + escapeHtml(active.phone) + ')' : '') + '</div>' +
+      '<div><strong>Date & Time:</strong> ' + dateStr + '</div>' +
+      '<table style="width:100%;border-collapse:collapse;margin-top:12px;">' +
+        '<thead><tr>' +
+          '<th style="background:#f3f4f6;padding:8px;border:1px solid #ccc;text-align:left;width:40px;">#</th>' +
+          '<th style="background:#f3f4f6;padding:8px;border:1px solid #ccc;text-align:left;">Item Name</th>' +
+          '<th style="background:#f3f4f6;padding:8px;border:1px solid #ccc;text-align:left;">Category</th>' +
+          '<th style="background:#f3f4f6;padding:8px;border:1px solid #ccc;text-align:left;width:105px;">Size / Unit</th>' +
+          '<th style="background:#f3f4f6;padding:8px;border:1px solid #ccc;text-align:center;width:65px;">Qty</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>' +
+      '<div style="margin-top:18px;font-size:12px;color:#555;display:flex;justify-content:space-between;">' +
+        '<span>Generated by <strong>My Oder</strong></span>' +
+        '<span>Order Slip</span>' +
+      '</div>';
+
+    document.getElementById('pdfPreviewModal').classList.add('open');
+  }
+
+  function closePDFView() { document.getElementById('pdfPreviewModal').classList.remove('open'); }
+  function printOrderPDF() { window.print(); }
+  function shareOrderFromPDF() { sendWhatsAppOrder(); }
+
+  function openCategoryModal(defaultMode) {
+    if (!state.activeCompanyId) { alert('Pehle ek company select karein.'); return; }
+    var activeComp = state.companies.find(function(c) { return c.id === state.activeCompanyId; });
+    document.getElementById('catCompanyHint').textContent =
+      'Company: ' + (activeComp ? activeComp.name : '') + ' (Is company ki apni alag category banegi)';
+    document.getElementById('catModeSelect').value = defaultMode || 'main';
+    document.getElementById('newMainCatName').value = '';
+    document.getElementById('newSubCatName').value = '';
+    var actCat = getActiveCategory();
+    document.getElementById('newCatEmoji').value = (defaultMode === 'sub' && actCat) ? actCat.emoji : '🍪';
+    toggleCatMode();
+    document.getElementById('categoryModal').classList.add('open');
+  }
+
+  function toggleCatMode() {
+    var mode = document.getElementById('catModeSelect').value;
+    document.getElementById('mainCatNameWrap').classList.toggle('hidden', mode !== 'main');
+    document.getElementById('subCatNameWrap').classList.toggle('hidden', mode !== 'sub');
+    document.getElementById('catEmojiWrap').classList.toggle('hidden', mode !== 'main');
+  }
+
+  function saveCategoryOrSub() {
+    var compId = state.activeCompanyId;
+    var mode = document.getElementById('catModeSelect').value;
+    var emoji = (document.getElementById('newCatEmoji').value || '📦').trim();
+    var cats = getCurrentCompanyCategories();
+
+    if (mode === 'main') {
+      var name = document.getElementById('newMainCatName').value.trim();
+      if (!name) { alert('Category ka naam likhein.'); return; }
+      var newId = 'cat_' + compId + '_' + Date.now();
+      cats.push({ id: newId, name: name, emoji: emoji, photoId: '', subCats: ['All'] });
+      state.activeCatByCompany[compId] = newId;
+      state.activeSubByCompany[compId] = 'All';
+    } else {
+      var subName = document.getElementById('newSubCatName').value.trim();
+      if (!subName) { alert('Sub-column ka naam likhein.'); return; }
+      var cat = getActiveCategory();
+      if (!cat) return;
+      if (!Array.isArray(cat.subCats)) cat.subCats = ['All'];
+      if (cat.subCats.indexOf(subName) === -1) cat.subCats.push(subName);
+      state.activeSubByCompany[compId] = subName;
+    }
+    saveState();
+    closeModal('categoryModal');
+    renderCatalog();
+  }
+
+  function openEditCategoryModal() {
+    var cat = getActiveCategory();
+    if (!cat) { alert('Pehle koi category select karein.'); return; }
+    document.getElementById('editingCatId').value = cat.id;
+    document.getElementById('editCatNameInput').value = cat.name || '';
+    document.getElementById('editCatEmojiInput').value = cat.emoji || '📦';
+    document.getElementById('editCatPhotoInput').value = '';
+    document.getElementById('quickNewSubInput').value = '';
+
+    tempCatPhoto = getMedia(cat.photoId) || '';
+    if (tempCatPhoto) {
+      document.getElementById('modalCatPhotoPreview').src = tempCatPhoto;
+      document.getElementById('catPhotoPreviewRow').classList.remove('hidden');
+    } else {
+      document.getElementById('catPhotoPreviewRow').classList.add('hidden');
+    }
+
+    tempEditSubCats = (Array.isArray(cat.subCats) ? cat.subCats : ['All'])
+      .filter(function(s) { return s !== 'All'; })
+      .map(function(s) { return { oldName: s, newName: s }; });
+
+    renderEditSubCatsList();
+    document.getElementById('editCategoryModal').classList.add('open');
+  }
+
+  function renderEditSubCatsList() {
+    var wrap = document.getElementById('editSubCatsList');
+    if (!tempEditSubCats.length) {
+      wrap.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px 0;">Abhi koi sub-column nahi hai (sirf "All" active hai). Neeche se naya sub-column jodein.</div>';
+      return;
+    }
+    wrap.innerHTML = tempEditSubCats.map(function(obj, idx) {
+      return '<div class="sub-manage-row">' +
+        '<input type="text" value="' + escapeHtml(obj.newName) + '" oninput="tempEditSubCats[' + idx + '].newName=this.value" style="padding:6px 8px;font-size:12.5px;" />' +
+        '<button type="button" class="btn btn-red btn-sm" onclick="removeSubInEdit(' + idx + ')">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function quickAddSubInEdit() {
+    var inp = document.getElementById('quickNewSubInput');
+    var val = inp.value.trim();
+    if (!val) return;
+    if (tempEditSubCats.some(function(x) { return x.newName.toLowerCase() === val.toLowerCase(); })) {
+      alert('Ye sub-column pehle se hai.');
+      return;
+    }
+    tempEditSubCats.push({ oldName: val, newName: val });
+    inp.value = '';
+    renderEditSubCatsList();
+  }
+
+  function removeSubInEdit(idx) {
+    tempEditSubCats.splice(idx, 1);
+    renderEditSubCatsList();
+  }
+
+  function handleCatPhotoUpload(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    compressImage(file, 240, 0.8, function(dataUrl) {
+      tempCatPhoto = dataUrl;
+      document.getElementById('modalCatPhotoPreview').src = dataUrl;
+      document.getElementById('catPhotoPreviewRow').classList.remove('hidden');
+    });
+  }
+
+  function removeCatPhoto() {
+    tempCatPhoto = '';
+    document.getElementById('editCatPhotoInput').value = '';
+    document.getElementById('catPhotoPreviewRow').classList.add('hidden');
+  }
+
+  function saveEditedCategory() {
+    var compId = state.activeCompanyId;
+    var catId = document.getElementById('editingCatId').value;
+    var newName = document.getElementById('editCatNameInput').value.trim();
+    var newEmoji = (document.getElementById('editCatEmojiInput').value || '📦').trim();
+    if (!newName) { alert('Category ka naam khali nahi rakh sakte.'); return; }
+
+    var cats = getCurrentCompanyCategories();
+    var cat = cats.find(function(c) { return c.id === catId; });
+    if (!cat) return;
+
+    cat.name = newName;
+    cat.emoji = newEmoji;
+
+    if (tempCatPhoto) {
+      var pid = cat.photoId || ('m_cat_' + cat.id);
+      cat.photoId = pid;
+      setMedia(pid, tempCatPhoto);
+    } else if (cat.photoId) {
+      setMedia(cat.photoId, '');
+      cat.photoId = '';
+    }
+
+    var renameMap = {};
+    var finalSubs = ['All'];
+    tempEditSubCats.forEach(function(pair) {
+      var cleanNew = pair.newName.trim();
+      if (!cleanNew || cleanNew === 'All') return;
+      renameMap[pair.oldName] = cleanNew;
+      if (finalSubs.indexOf(cleanNew) === -1) finalSubs.push(cleanNew);
+    });
+    cat.subCats = finalSubs;
+
+    state.items.forEach(function(it) {
+      if (it.companyId === compId && it.categoryId === catId && it.subCategory && it.subCategory !== 'All') {
+        if (renameMap[it.subCategory]) it.subCategory = renameMap[it.subCategory];
+        else if (finalSubs.indexOf(it.subCategory) === -1) it.subCategory = 'All';
+      }
+    });
+
+    var currSub = getActiveSubCategory();
+    if (renameMap[currSub]) state.activeSubByCompany[compId] = renameMap[currSub];
+    else if (finalSubs.indexOf(currSub) === -1) state.activeSubByCompany[compId] = 'All';
+
+    tempCatPhoto = '';
+    saveState();
+    closeModal('editCategoryModal');
+    renderCatalog();
+    renderCart();
+  }
+
+  function deleteEditingCategory() {
+    var compId = state.activeCompanyId;
+    var catId = document.getElementById('editingCatId').value;
+    var cats = getCurrentCompanyCategories();
+    if (cats.length <= 1) { alert('Har company me kam se kam 1 category rehna zaroori hai.'); return; }
+    var cat = cats.find(function(c) { return c.id === catId; });
+    if (!cat) return;
+    if (!confirm('"' + cat.name + '" category ko delete karein? Iske items pehli category me shift ho jayenge.')) return;
+
+    if (cat.photoId) setMedia(cat.photoId, '');
+    var remaining = cats.filter(function(c) { return c.id !== catId; });
+    state.companyCategories[compId] = remaining;
+    var fallbackCatId = remaining[0].id;
+
+    state.items.forEach(function(it) {
+      if (it.companyId === compId && it.categoryId === catId) {
+        it.categoryId = fallbackCatId;
+        it.subCategory = 'All';
+      }
+    });
+
+    state.activeCatByCompany[compId] = fallbackCatId;
+    state.activeSubByCompany[compId] = 'All';
+    saveState();
+    closeModal('editCategoryModal');
+    renderCatalog();
+    renderCart();
+  }
+
+  function openCompanyModal(id) {
+    id = id || '';
+    document.getElementById('editCompanyId').value = id;
+    if (id) {
+      var c = state.companies.find(function(x) { return x.id === id; });
+      document.getElementById('companyModalTitle').textContent = '✎ Edit Company / Party';
+      document.getElementById('compNameInput').value = c.name;
+      document.getElementById('compPhoneInput').value = c.phone || '';
+      document.getElementById('compOpeningDueInput').value = '';
+    } else {
+      document.getElementById('companyModalTitle').textContent = '➕ Add Company / Party';
+      document.getElementById('compNameInput').value = '';
+      document.getElementById('compPhoneInput').value = '';
+      document.getElementById('compOpeningDueInput').value = '';
+    }
+    document.getElementById('companyModal').classList.add('open');
+  }
+
+  function saveCompany() {
+    var id = document.getElementById('editCompanyId').value;
+    var name = document.getElementById('compNameInput').value.trim();
+    var phone = document.getElementById('compPhoneInput').value.trim();
+    var openingDue = Number(document.getElementById('compOpeningDueInput').value || 0);
+    if (!name) { alert('Company name daalein.'); return; }
+
+    if (id) {
+      var c = state.companies.find(function(x) { return x.id === id; });
+      if (c) { c.name = name; c.phone = phone; }
+    } else {
+      var newId = 'c_' + Date.now();
+      state.companies.push({ id: newId, name: name, phone: phone });
+      state.companyCategories[newId] = makeStarterCategoriesForCompany(newId);
+      state.activeCatByCompany[newId] = state.companyCategories[newId][0].id;
+      state.activeSubByCompany[newId] = 'All';
+      state.activeCompanyId = newId;
+      if (openingDue > 0) {
+        state.khata.unshift({
+          id: 'k_' + Date.now(),
+          companyId: newId,
+          type: 'bill',
+          amount: openingDue,
+          note: 'Opening Baki Balance',
+          photoId: '',
+          date: new Date().toLocaleDateString('en-IN')
+        });
+      }
+    }
+    saveState();
+    closeModal('companyModal');
+    renderCompanies();
+    renderCatalog();
+    renderCart();
+    renderKhata();
+  }
+
+  function deleteCompany(id) {
+    var c = state.companies.find(function(x) { return x.id === id; });
+    if (!c) return;
+    if (!confirm('"' + c.name + '" aur iske items ko delete karein?')) return;
+    state.items.filter(function(x) { return x.companyId === id; }).forEach(function(it) {
+      if (it.photoId) setMedia(it.photoId, '');
+    });
+    (state.companyCategories[id] || []).forEach(function(cat) {
+      if (cat.photoId) setMedia(cat.photoId, '');
+    });
+    state.companies = state.companies.filter(function(x) { return x.id !== id; });
+    state.items = state.items.filter(function(x) { return x.companyId !== id; });
+    delete state.companyCategories[id];
+    delete state.activeCatByCompany[id];
+    delete state.activeSubByCompany[id];
+    state.activeCompanyId = state.companies[0] ? state.companies[0].id : '';
+    if (state.activeCompanyId) ensureCompanyCatalog(state.activeCompanyId);
+    saveState();
+    renderCompanies();
+    renderCatalog();
+    renderCart();
+    renderKhata();
+  }
+
+  function populateCategorySelect(selId, selectedCatId) {
+    var sel = document.getElementById(selId);
+    var cats = getCurrentCompanyCategories();
+    sel.innerHTML = '';
+    cats.forEach(function(cat) {
+      var opt = document.createElement('option');
+      opt.value = cat.id;
+      opt.textContent = (cat.emoji ? cat.emoji + ' ' : '') + cat.name;
+      if (cat.id === selectedCatId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function populateSubCategorySelect(catSelId, subSelId, selectedSub) {
+    var catId = document.getElementById(catSelId).value;
+    var cats = getCurrentCompanyCategories();
+    var cat = cats.find(function(c) { return c.id === catId; });
+    var subSel = document.getElementById(subSelId);
+    subSel.innerHTML = '';
+    var subs = (cat && Array.isArray(cat.subCats) && cat.subCats.length) ? cat.subCats : ['All'];
+    subs.forEach(function(sc) {
+      var opt = document.createElement('option');
+      opt.value = sc;
+      opt.textContent = sc;
+      if (sc === selectedSub) opt.selected = true;
+      subSel.appendChild(opt);
+    });
+  }
+
+  function populateItemSubCatDropdown() {
+    populateSubCategorySelect('itemCategorySelect', 'itemSubCategorySelect', getActiveSubCategory());
+  }
+
+  function populateBulkSubCatDropdown() {
+    populateSubCategorySelect('bulkCategorySelect', 'bulkSubCategorySelect', getActiveSubCategory());
+  }
+
+  function togglePoundConfig() {
+    var t = document.getElementById('itemTypeSelect').value;
+    document.getElementById('customUnitWrap').classList.toggle('hidden', t === 'cake_pounds');
+  }
+
+  function handleItemPhotoUpload(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    compressImage(file, 360, 0.78, function(dataUrl) {
+      tempItemPhoto = dataUrl;
+      var prev = document.getElementById('modalItemPhotoPreview');
+      prev.src = dataUrl;
+      document.getElementById('itemPhotoPreviewRow').classList.remove('hidden');
+    });
+  }
+
+  function removeItemPhoto() {
+    tempItemPhoto = '';
+    document.getElementById('itemPhotoInput').value = '';
+    document.getElementById('itemPhotoPreviewRow').classList.add('hidden');
+  }
+
+  function openItemModal(id) {
+    id = id || '';
+    if (!state.activeCompanyId) { alert('Pehle ek company select ya add karein.'); return; }
+    document.getElementById('editItemId').value = id;
+    document.getElementById('itemPhotoInput').value = '';
+    var actCat = getActiveCategory();
+    var defaultCatId = actCat ? actCat.id : '';
+    var defaultSub = getActiveSubCategory();
+
+    if (id) {
+      var it = state.items.find(function(x) { return x.id === id; });
+      document.getElementById('itemModalTitle').textContent = '✎ Edit Item';
+      document.getElementById('itemNameInput').value = it.name;
+      populateCategorySelect('itemCategorySelect', it.categoryId || defaultCatId);
+      populateSubCategorySelect('itemCategorySelect', 'itemSubCategorySelect', it.subCategory || defaultSub);
+      tempItemPhoto = getMedia(it.photoId) || '';
+      if (tempItemPhoto) {
+        document.getElementById('modalItemPhotoPreview').src = tempItemPhoto;
+        document.getElementById('itemPhotoPreviewRow').classList.remove('hidden');
+      } else {
+        document.getElementById('itemPhotoPreviewRow').classList.add('hidden');
+      }
+      if (isCakeItem(it)) {
+        document.getElementById('itemTypeSelect').value = 'cake_pounds';
+        document.getElementById('itemUnitInput').value = 'pound';
+      } else {
+        document.getElementById('itemTypeSelect').value = 'custom_unit';
+        document.getElementById('itemUnitInput').value = it.unit || '1 box';
+      }
+    } else {
+      document.getElementById('itemModalTitle').textContent = '➕ Add Item';
+      document.getElementById('itemNameInput').value = '';
+      populateCategorySelect('itemCategorySelect', defaultCatId);
+      populateSubCategorySelect('itemCategorySelect', 'itemSubCategorySelect', defaultSub);
+      document.getElementById('itemTypeSelect').value = 'custom_unit';
+      document.getElementById('itemUnitInput').value = '1 box';
+      tempItemPhoto = '';
+      document.getElementById('itemPhotoPreviewRow').classList.add('hidden');
+    }
+    togglePoundConfig();
+    document.getElementById('itemModal').classList.add('open');
+  }
+
+  function saveItem() {
+    var compId = state.activeCompanyId;
+    var id = document.getElementById('editItemId').value;
+    var name = document.getElementById('itemNameInput').value.trim();
+    var categoryId = document.getElementById('itemCategorySelect').value || state.activeCatByCompany[compId];
+    var subCategory = document.getElementById('itemSubCategorySelect').value || 'All';
+    var isCake = document.getElementById('itemTypeSelect').value === 'cake_pounds';
+    var unit = isCake ? 'pound' : formatUnit(document.getElementById('itemUnitInput').value.trim() || '1 box');
+    if (!name) { alert('Item name daalein.'); return; }
+
+    if (id) {
+      var it = state.items.find(function(x) { return x.id === id; });
+      if (it) {
+        it.name = name;
+        it.categoryId = categoryId;
+        it.subCategory = subCategory;
+        it.isCake = isCake;
+        it.unit = unit;
+        if (tempItemPhoto) {
+          var pid = it.photoId || ('m_item_' + it.id);
+          it.photoId = pid;
+          setMedia(pid, tempItemPhoto);
+        } else if (it.photoId) {
+          setMedia(it.photoId, '');
+          it.photoId = '';
+        }
+      }
+    } else {
+      var newItemId = 'i_' + Date.now();
+      var newPhotoId = '';
+      if (tempItemPhoto) {
+        newPhotoId = 'm_item_' + newItemId;
+        setMedia(newPhotoId, tempItemPhoto);
+      }
+      state.items.push({
+        id: newItemId,
+        companyId: compId,
+        categoryId: categoryId,
+        subCategory: subCategory,
+        name: name,
+        isCake: isCake,
+        unit: unit,
+        photoId: newPhotoId
+      });
+    }
+    state.activeCatByCompany[compId] = categoryId;
+    state.activeSubByCompany[compId] = subCategory;
+    tempItemPhoto = '';
+    saveState();
+    closeModal('itemModal');
+    renderCatalog();
+    renderCart();
+  }
+
+  function deleteItem(id) {
+    if (!confirm('Is item ko delete karein?')) return;
+    var target = state.items.find(function(x) { return x.id === id; });
+    if (target && target.photoId) setMedia(target.photoId, '');
+    state.items = state.items.filter(function(x) { return x.id !== id; });
+    Object.keys(state.cart).forEach(function(k) {
+      if (k.split('__')[0] === id) delete state.cart[k];
+    });
+    saveState();
+    renderItems();
+    renderCart();
+  }
+
+  function openBulkItemModal() {
+    if (!state.activeCompanyId) { alert('Pehle ek company select ya add karein.'); return; }
+    var actCat = getActiveCategory();
+    var defCatId = actCat ? actCat.id : '';
+    var defSub = getActiveSubCategory();
+    document.getElementById('bulkItemsTextarea').value = '';
+    populateCategorySelect('bulkCategorySelect', defCatId);
+    populateSubCategorySelect('bulkCategorySelect', 'bulkSubCategorySelect', defSub);
+    document.getElementById('bulkItemTypeSelect').value = 'custom_unit';
+    document.getElementById('bulkItemUnitInput').value = '1 box';
+    toggleBulkUnit();
+    document.getElementById('bulkItemModal').classList.add('open');
+  }
+
+  function toggleBulkUnit() {
+    var t = document.getElementById('bulkItemTypeSelect').value;
+    document.getElementById('bulkCustomUnitWrap').classList.toggle('hidden', t === 'cake_pounds');
+  }
+
+  function saveBulkItems() {
+    var compId = state.activeCompanyId;
+    var raw = document.getElementById('bulkItemsTextarea').value || '';
+    var lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+    if (!lines.length) { alert('Kam se kam ek item name likhein.'); return; }
+
+    var categoryId = document.getElementById('bulkCategorySelect').value || state.activeCatByCompany[compId];
+    var subCategory = document.getElementById('bulkSubCategorySelect').value || 'All';
+    var isCake = document.getElementById('bulkItemTypeSelect').value === 'cake_pounds';
+    var defaultUnit = isCake ? 'pound' : formatUnit(document.getElementById('bulkItemUnitInput').value.trim() || '1 box');
+
+    lines.forEach(function(line, idx) {
+      var unit = defaultUnit;
+      var name = line;
+      if (!isCake) {
+        var m = line.match(/^(.*?)\s+(\d+(?:\.\d+)?\s*(?:kg|gm|g|ml|ltr|l|pcs|pc|pack|pkt|box|petti|pound))$/i);
+        if (m && m[1] && m[2]) {
+          name = m[1].trim();
+          unit = formatUnit(m[2].trim());
+        }
+      }
+      state.items.push({
+        id: 'i_' + Date.now() + '_' + idx,
+        companyId: compId,
+        categoryId: categoryId,
+        subCategory: subCategory,
+        name: name,
+        isCake: isCake,
+        unit: unit,
+        photoId: ''
+      });
+    });
+
+    state.activeCatByCompany[compId] = categoryId;
+    state.activeSubByCompany[compId] = subCategory;
+    saveState();
+    closeModal('bulkItemModal');
+    renderCatalog();
+    renderCart();
+    alert(lines.length + ' items add ho gaye hain!');
+  }
+
+  function openShopModal() {
+    document.getElementById('setShopName').value = state.shop.name || '';
+    document.getElementById('setTagline').value = state.shop.tagline || '';
+    tempLogoData = getMedia(state.shop.logoId) || '';
+    var prev = document.getElementById('modalLogoPreview');
+    if (tempLogoData) {
+      prev.src = tempLogoData;
+      prev.classList.remove('hidden');
+    } else {
+      prev.classList.add('hidden');
+    }
+    document.getElementById('shopModal').classList.add('open');
+  }
+
+  function compressImage(file, maxW, quality, cb) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var scale = Math.min(1, maxW / img.width);
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleLogoUpload(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    compressImage(file, 220, 0.8, function(dataUrl) {
+      tempLogoData = dataUrl;
+      var prev = document.getElementById('modalLogoPreview');
+      prev.src = dataUrl;
+      prev.classList.remove('hidden');
+    });
+  }
+
+  function removeShopLogo() {
+    tempLogoData = '';
+    document.getElementById('modalLogoPreview').classList.add('hidden');
+    document.getElementById('setLogoInput').value = '';
+  }
+
+  function saveShopSettings() {
+    state.shop.name = document.getElementById('setShopName').value.trim() || 'My Shop';
+    state.shop.tagline = document.getElementById('setTagline').value.trim();
+    if (tempLogoData) {
+      var lid = state.shop.logoId || 'm_shop_logo';
+      state.shop.logoId = lid;
+      setMedia(lid, tempLogoData);
+    } else if (state.shop.logoId) {
+      setMedia(state.shop.logoId, '');
+      state.shop.logoId = '';
+    }
+    tempLogoData = '';
+    saveState();
+    renderHeader();
+    closeModal('shopModal');
+  }
+
+  function ensureTesseractLoaded() {
+    if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
+      return Promise.resolve(window.Tesseract);
+    }
+    if (ocrScriptLoading) return ocrScriptLoading;
+    ocrScriptLoading = new Promise(function(resolve) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.async = true;
+      s.onload = function() { resolve(window.Tesseract || null); };
+      s.onerror = function() { resolve(null); };
+      document.head.appendChild(s);
+    });
+    return ocrScriptLoading;
+  }
+
+  var ocrCandidates = [];
+
+  function parseInvoiceAmountToken(token) {
+    if (!token) return null;
+    var t = String(token).trim().replace(/[₹$]/g, '');
+    if (!/^\d{1,7}(?:,\d{2,3})*(?:\.\d{1,2})?$/.test(t)) return null;
+    var noComma = t.replace(/,/g, '');
+    if (/^\d{4}$/.test(noComma)) {
+      var yr = Number(noComma);
+      if (yr >= 1990 && yr <= 2035 && t.indexOf('.') === -1) return null;
+    }
+    var num = Number(noComma);
+    if (!isFinite(num) || num <= 0 || num >= 10000000) return null;
+    return num;
+  }
+
+  function extractInvoiceCandidates(text) {
+    if (!text) return [];
+    var lines = text.split(/\r?\n/);
+    var scored = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      if (/(phone|mob|tel|a\/c|account|ifsc|gstin|hsn|sac|invoice no|dated|e-way|vehicle|station|bank)/i.test(line)) continue;
+      var rawMatches = line.match(/\b\d{1,7}(?:,\d{2,3})*(?:\.\d{1,2})?\b/g) || [];
+      var isGrandLine = /(grand\s*total|net\s*payable|bill\s*total|invoice\s*total|final\s*amount|total\s*amount)/i.test(line);
+      var isTotalLine = /\b(total|amount|balance|due|payable|net)\b/i.test(line);
+      for (var j = 0; j < rawMatches.length; j++) {
+        var val = parseInvoiceAmountToken(rawMatches[j]);
+        if (val === null) continue;
+        if (!isTotalLine && !isGrandLine && (val === 2.5 || val === 5 || val === 12 || val === 18 || val === 28)) continue;
+        var score = 10;
+        if (isGrandLine) score += 120;
+        else if (isTotalLine) score += 70;
+        if (i > lines.length * 0.55) score += 25;
+        if (/\.\d{1,2}$/.test(rawMatches[j])) score += 15;
+        if (val >= 50) score += 10;
+        scored.push({ value: val, score: score, line: line });
+      }
+    }
+    var bestByVal = {};
+    scored.forEach(function(item) {
+      var key = String(item.value);
+      if (!bestByVal[key] || item.score > bestByVal[key].score) bestByVal[key] = item;
+    });
+    var list = Object.keys(bestByVal).map(function(k) { return bestByVal[k]; });
+    list.sort(function(a, b) { return b.score !== a.score ? b.score - a.score : b.value - a.value; });
+    return list;
+  }
+
+  function applyDetectedAmount(val) {
+    document.getElementById('khataAmount').value = val;
+    var statusEl = document.getElementById('ocrStatusText');
+    statusEl.style.display = 'block';
+    statusEl.textContent = '✅ Set Amount: ₹' + val + ' (Tap another bill number below or edit manually)';
+  }
+
+  function renderCandidateChips(candidates) {
+    var statusEl = document.getElementById('ocrStatusText');
+    if (!candidates || !candidates.length) return;
+    var top = candidates.slice(0, 5);
+    var html = '<div style="margin-bottom:4px;">✅ Bill se mile numbers (sahi number par tap karein):</div><div style="display:flex;flex-wrap:wrap;gap:6px;">';
+    top.forEach(function(c) {
+      html += '<button type="button" class="btn btn-outline btn-sm" style="padding:4px 8px;border-color:var(--gold);color:var(--gold);" onclick="applyDetectedAmount(' + c.value + ')">₹' + c.value + '</button>';
+    });
+    html += '</div>';
+    statusEl.innerHTML = html;
+  }
+
+  function previewKhataPhoto(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var statusEl = document.getElementById('ocrStatusText');
+    statusEl.style.display = 'block';
+    statusEl.textContent = '🔍 Bill se numbers scan ho rahe hain...';
+
+    compressImage(file, 1400, 0.85, function(dataUrl) {
+      tempKhataPhoto = dataUrl;
+      document.getElementById('khataPhotoPreview').src = dataUrl;
+      document.getElementById('khataPhotoPreviewWrap').classList.remove('hidden');
+
+      ensureTesseractLoaded().then(function(T) {
+        if (T && typeof T.recognize === 'function') {
+          T.recognize(dataUrl, 'eng').then(function(result) {
+            var text = (result && result.data && result.data.text) || '';
+            ocrCandidates = extractInvoiceCandidates(text);
+            var amtInput = document.getElementById('khataAmount');
+            if (ocrCandidates.length > 0) {
+              amtInput.value = ocrCandidates[0].value;
+              renderCandidateChips(ocrCandidates);
+            } else {
+              statusEl.textContent = '⚠️ Amount saaf nahi dikha—kripya Amount (₹) khud bhar dein.';
+            }
+          }).catch(function() {
+            statusEl.textContent = '⚠️ Auto-scan fail hua—kripya Amount (₹) khud bhar dein.';
+          });
+        } else {
+          statusEl.textContent = 'ℹ️ Kripya Amount (₹) daalein.';
+        }
+      });
+    });
+  }
+
+  function addKhataEntry() {
+    var companyId = document.getElementById('khataCompanySelect').value || state.activeCompanyId;
+    var type = document.getElementById('khataType').value;
+    var amount = Number(document.getElementById('khataAmount').value);
+    var note = document.getElementById('khataNote').value.trim();
+
+    if (!companyId) { alert('Pehle party select karein.'); return; }
+    if (!amount || amount <= 0) { alert('Sahi amount (₹) daalein.'); return; }
+
+    var entryId = 'k_' + Date.now();
+    var photoId = '';
+    if (tempKhataPhoto) {
+      photoId = 'm_khata_' + entryId;
+      setMedia(photoId, tempKhataPhoto);
+    }
+
+    state.khata.unshift({
+      id: entryId,
+      companyId: companyId,
+      type: type,
+      amount: amount,
+      note: note || (type === 'bill' ? 'Party Bill' : 'Payment Receipt'),
+      photoId: photoId,
+      date: new Date().toLocaleString('en-IN')
+    });
+
+    tempKhataPhoto = '';
+    document.getElementById('khataAmount').value = '';
+    document.getElementById('khataNote').value = '';
+    document.getElementById('khataPhotoInput').value = '';
+    document.getElementById('khataPhotoPreviewWrap').classList.add('hidden');
+    document.getElementById('ocrStatusText').style.display = 'none';
+
+    saveState();
+    renderCompanies();
+    renderKhata();
+  }
+
+  function deleteKhataEntry(id) {
+    if (!confirm('Is khata entry ko delete karein?')) return;
+    var entry = state.khata.find(function(e) { return e.id === id; });
+    if (entry && entry.photoId) setMedia(entry.photoId, '');
+    state.khata = state.khata.filter(function(e) { return e.id !== id; });
+    saveState();
+    renderCompanies();
+    renderKhata();
+  }
+
+  function renderKhata() {
+    var companyId = state.activeCompanyId;
+    var due = getCompanyDue(companyId);
+    var banner = document.getElementById('khataBalanceBanner');
+    banner.innerHTML =
+      '<div style="background:var(--card-2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;text-align:right;">' +
+        '<div style="font-size:11px;color:var(--muted);">Total Baki Dena Hai</div>' +
+        '<div style="font-size:18px;font-weight:800;color:' + (due > 0 ? '#fca5a5' : '#86efac') + ';">₹' + due.toLocaleString('en-IN') + '</div>' +
+      '</div>';
+
+    var list = state.khata.filter(function(e) { return e.companyId === companyId; });
+    var wrap = document.getElementById('khataHistoryList');
+    if (!list.length) {
+      wrap.innerHTML = '<div style="color:var(--muted); font-size:13px;">Is party ki abhi koi bill ya payment entry nahi hai.</div>';
+      return;
+    }
+
+    wrap.innerHTML = list.map(function(e) {
+      var isBill = e.type === 'bill';
+      var photoUrl = getMedia(e.photoId);
+      var photoHtml = photoUrl
+        ? '<img src="' + photoUrl + '" class="receipt-thumb" onclick="viewReceipt(\'' + e.id + '\')" title="Tap to zoom" />'
+        : '';
+      return '<div class="ledger-entry">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">' +
+          '<div style="flex:1;">' +
+            '<div style="font-weight:800; color:' + (isBill ? '#fca5a5' : '#86efac') + '; font-size:15px;">' +
+              (isBill ? '+ ₹' : '− ₹') + Number(e.amount).toLocaleString('en-IN') +
+              ' <span style="font-size:12px; font-weight:600; color:var(--cream);">(' + (isBill ? 'Bill Aaya' : 'Payment Kiya') + ')</span>' +
+            '</div>' +
+            '<div style="font-size:13px; margin-top:2px;">' + escapeHtml(e.note) + '</div>' +
+            '<div style="font-size:11px; color:var(--muted); margin-top:2px;">' + escapeHtml(e.date) + '</div>' +
+          '</div>' +
+          photoHtml +
+          '<button type="button" class="btn btn-red btn-sm" onclick="deleteKhataEntry(\'' + e.id + '\')">✕</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function viewReceipt(id) {
+    var entry = state.khata.find(function(e) { return e.id === id; });
+    var photoUrl = entry ? getMedia(entry.photoId) : '';
+    if (!entry || !photoUrl) return;
+    var modal = document.getElementById('imgViewerModal');
+    var box = modal.querySelector('.modal');
+    box.innerHTML =
+      '<div class="section-title">' +
+        '<span>📷 Bill / Receipt Photo</span>' +
+        '<button type="button" class="btn btn-outline btn-sm" onclick="closeModal(\'imgViewerModal\')">✕</button>' +
+      '</div>' +
+      '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">' +
+        escapeHtml(entry.note || 'Bill Photo') + ' • ' + escapeHtml(entry.date || '') +
+      '</div>' +
+      '<img src="' + photoUrl + '" style="width:100%;max-height:68vh;object-fit:contain;border-radius:10px;background:#120b07;" alt="Receipt" />' +
+      '<div style="display:flex;gap:8px;margin-top:12px;">' +
+        '<a href="' + photoUrl + '" download="bill-' + entry.id + '.jpg" class="btn btn-blue" style="flex:1;text-decoration:none;">⬇️ Save Photo</a>' +
+        '<button type="button" class="btn btn-gold" style="flex:1;" onclick="closeModal(\'imgViewerModal\')">Close</button>' +
+      '</div>';
+    modal.classList.add('open');
+  }
+
+  function buildFullExportPayload() {
+    var mediaDump = {};
+    Object.keys(mediaCache).forEach(function(k) {
+      if (mediaCache[k]) mediaDump[k] = mediaCache[k];
+    });
+    return {
+      shop: state.shop,
+      companies: state.companies,
+      companyCategories: state.companyCategories,
+      activeCatByCompany: state.activeCatByCompany,
+      activeSubByCompany: state.activeSubByCompany,
+      items: state.items,
+      activeCompanyId: state.activeCompanyId,
+      cart: state.cart,
+      khata: state.khata,
+      mediaBundle: mediaDump
+    };
+  }
+
+  function exportJSON() {
+    var jsonStr = JSON.stringify(buildFullExportPayload(), null, 2);
+    document.getElementById('backupTextarea').value = jsonStr;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(jsonStr).catch(function() {});
+    }
+    alert('JSON Backup copy ho gaya hai!');
+  }
+
+  function downloadJSONFile() {
+    var blob = new Blob([JSON.stringify(buildFullExportPayload(), null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'my-oder-backup.json';
+    a.click();
+  }
+
+  function restoreJSON() {
+    try {
+      var raw = document.getElementById('backupTextarea').value.trim();
+      if (!raw) { alert('Pehle JSON backup paste karein.'); return; }
+      var parsed = JSON.parse(raw);
+
+      if (parsed.mediaBundle && typeof parsed.mediaBundle === 'object') {
+        Object.keys(parsed.mediaBundle).forEach(function(mid) {
+          if (parsed.mediaBundle[mid]) {
+            mediaCache[mid] = parsed.mediaBundle[mid];
+            idbPut('media_' + mid, parsed.mediaBundle[mid]);
+          }
+        });
+      }
+
+      applyParsedData(parsed);
+      saveState();
+      renderHeader();
+      renderCompanies();
+      renderCatalog();
+      renderCart();
+      renderKhata();
+      alert('Data सफलतापूर्वक Restore हो गया है!');
+    } catch (err) {
+      alert('Invalid JSON format: ' + err.message);
+    }
+  }
+
+  function switchTab(tab) {
+    ['order', 'khata', 'backup'].forEach(function(t) {
+      document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    });
+    if (tab === 'backup') {
+      document.getElementById('backupTextarea').value = JSON.stringify(buildFullExportPayload(), null, 2);
+    }
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    loadStateSync();
+    renderHeader();
+    renderCompanies();
+    renderCatalog();
+    renderCart();
+    renderKhata();
+    hydrateMediaFromIDB();
+  });
+</script>
+</body>
+</html>
